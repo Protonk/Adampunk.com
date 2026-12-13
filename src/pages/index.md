@@ -6,11 +6,21 @@ description: Adam Hyland on mathematics, computer arithmetic, and operating syst
 
 # Adam Hyland
 
+<nav aria-label="On this page">
+  [<a href="#policywitness">PolicyWitness</a>]
+  [<a href="#mathematics">Mathematics</a>]
+  [<a href="#hire-me">Hire&nbsp;me</a>]
+  [<a href="#teaching">Teaching</a>]
+  [<a href="#peer-reviewed-publications">Publications</a>]
+</nav>
+
 I’m interested in what you can know about a system from the outside, what you have to build to find out, and how much of the answer you put there yourself.
 
 I work on mathematics, computer arithmetic, operating systems, and the peculiar business of getting machines to do intellectual work. Lately I’ve been writing mathematical papers, building libraries of machine-checked proofs, and conducting experiments on the macOS sandbox.
 
 **You can [hire me](mailto:adam@adampunk.com).**
+
+---
 
 ## PolicyWitness
 
@@ -23,6 +33,8 @@ You ask macOS whether a sandboxed process can open a file. It says no. You have 
 Among the more entertaining engineering problems is getting a process to tell you what happened after you’ve forbidden it from communicating.
 
 [Download PolicyWitness](https://github.com/Protonk/PolicyWitness/releases) · [Architecture tour](https://github.com/Protonk/PolicyWitness/blob/main/docs/ARCHITECTURE.md) · [Source](https://github.com/Protonk/PolicyWitness)
+
+---
 
 ## Mathematics
 
@@ -68,6 +80,8 @@ A study of observers, clocks, and improper motion. We build mechanisms that depa
 
 [Read the dialogue](/documents/it-hath-no-bottom-coda.pdf) · December 7, 2026
 
+---
+
 ## Hire me
 
 I like problems where getting an answer is considerably easier than establishing that it’s right.
@@ -79,6 +93,8 @@ I’m particularly interested in old infrastructure, mathematical computation, o
 **If you’ve got a problem that has survived several competent attempts to solve it, I’d love to hear about it.**
 
 [adam@adampunk.com](mailto:adam@adampunk.com)
+
+---
 
 ## Computer arithmetic
 
@@ -100,6 +116,8 @@ I like finding the promise, premise and limits of machine image generation by ta
 * [Grappling with widespread machine image generation](/presentations/GATech-CS3001-generation.pdf) — slides for Georgia Tech CS3001, July 19, 2023.
 * **Hands Are Hard: Unlearning How We Talk About Machine Learning in the Arts** (listed below) starts from a simple wager: one good way to understand a generator is to study where it fails *reliably*, and then work outward from that fracture. We find the fracture extends out from diffusion models into humanity.
 
+---
+
 ## Teaching
 
 I teach Information Visualization, which is tool-laden in the way modern life is tool-laden. A core premise of my teaching is that students aren’t “bad at tools” so much as they’re encountering concentrated history: interfaces that embody thousands of person-hours, compromises, and hidden assumptions. Good visualization—and a lot of what we call *learning*—happens when we struggle with that together without pretending it should be effortless.
@@ -113,6 +131,8 @@ I teach Information Visualization, which is tool-laden in the way modern life is
 * Keyes, Oscar K. and Hyland, Adam (2023). [Hands Are Hard: Unlearning How We Talk About Machine Learning in the Arts](https://digitalscholarship.unlv.edu/tradition_innovations/vol1/iss1/4/). *Tradition Innovations in Arts, Design, and Media Higher Education*, 1(1)
 * Hyland, Adam and Ali, Murtaza (2024). [Tinker or Transfer? A Tale of Two Techniques in Teaching Visualization](https://arxiv.org/abs/2404.10967)
 * Charlotte P. Lee and Adam Hyland. (2025). Floating Points. In Proceedings of the sixth decennial Aarhus conference: Computing X Crisis (AAR '25). ACM, 305–313. [https://doi.org/10.1145/3744169.3744191](https://doi.org/10.1145/3744169.3744191)
+
+---
 
 ## Other
 
