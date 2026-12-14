@@ -54,6 +54,12 @@ Among the more entertaining engineering problems is getting a process to tell yo
 
 I’ve been doing some mathematics. Quite a bit of it, actually.
 
+#### [Swirl](/swirl/)
+
+*Can I bluff you in chess?*
+
+I’ll show you every piece on the board. Pick a piece to take and I’ll draw you every way the next three moves can go. How far ahead have I looked?
+
 #### [Landfall](https://github.com/Protonk/landfall)
 
 Draw a circle with 24 marks. I start at four, take two forward steps, pass zero once, and finish at eight. You know exactly how far I went. *Were my steps equal?*

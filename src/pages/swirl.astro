@@ -1,0 +1,209 @@
+---
+const swirl = 'https://github.com/Protonk/swirl';
+const title = 'Swirl — Adam Hyland';
+const description = 'Can I bluff you in chess? Take my queen or my knight and follow every way the next three moves can go.';
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="canonical" href={new URL('/swirl/', Astro.site)} />
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={new URL('/swirl/queen.png', Astro.site)} />
+  <meta property="og:image:alt" content="A plume of blue threads. Each tip is a possible continuation after Black takes the queen." />
+</head>
+<body>
+  <header>
+    <a href="/" class="author">← Adam Hyland</a>
+    <nav aria-label="Swirl">
+      <a href="#position">The position</a>
+      <a href={swirl}>Enter Swirl ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="front" aria-labelledby="title">
+      <div class="offer">
+        <h1 id="title">Swirl</h1>
+        <h2>Can I bluff you in chess?</h2>
+        <p>You’re Black. I’ve left my queen and a knight within reach. Which can you take without letting me force mate in two?</p>
+        <div class="controls" role="group" aria-label="Black’s capture">
+          <button data-capture="0" aria-pressed="true">Take the queen</button>
+          <button data-capture="1" aria-pressed="false">Take the knight</button>
+        </div>
+      </div>
+      <figure>
+        <div id="spiral" role="img" tabindex="0" aria-label="A spiral of 53,160 continuations after Black takes the queen" aria-describedby="turn">
+          <img src="/swirl/queen.png" alt="" fetchpriority="high" />
+          <canvas id="ink" aria-hidden="true"></canvas>
+          <canvas id="paths" aria-hidden="true"></canvas>
+        </div>
+        <div class="motion controls">
+          <span id="turn">Drag or use arrow keys to turn</span>
+          <button id="motion" aria-controls="spiral">Spin</button>
+        </div>
+      </figure>
+      <div class="reading">
+        <div class="controls filters" role="group" aria-label="Which lines to highlight">
+          <button data-scope="all" aria-pressed="true">All lines</button>
+          <button data-scope="mate" aria-pressed="false">Mates</button>
+          <button data-scope="force" aria-pressed="false">Forced mates</button>
+        </div>
+        <div class="answer" aria-live="polite" aria-atomic="true">
+          <p class="number"><span id="count">53,160</span> <span id="kind">legal lines</span></p>
+          <p id="explanation">After you take the queen, I move, you reply, I move again. Each tip is one way those three moves can go.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="position" aria-labelledby="position-heading">
+      <figure class="board">
+        <img src="/swirl/position.svg" width="364" height="364" loading="lazy" alt="Black to move. The bishop on g4 can take White’s queen on d1. The knight on c6 can take White’s knight on e5." />
+        <figcaption>1. e4 e5 &nbsp; 2. Nf3 Nc6 &nbsp; 3. Bc4 d6<br/>4. Nc3 Bg4 &nbsp; 5. Nxe5</figcaption>
+      </figure>
+      <div class="text">
+        <h2 id="position-heading">I’ve just moved my knight.</h2>
+        <p>Your bishop can take my queen. Your knight can take the knight I just moved. I’m counting on you to take the queen.</p>
+        <p>Follow the spiral from its stem. The first branches are my moves. Each of those branches divides into your possible replies. Then I get one more move.</p>
+        <p><em>Mates</em> lights every path that ends in checkmate. <em>Forced mates</em> asks something harder. Can I play a first move that leaves me a mate <em>whatever you do?</em></p>
+        <p>You can see every piece on the board. You can even see the whole tree. How much can you see of the calculation I made before I moved?</p>
+        <details>
+          <summary>What draws the spiral?</summary>
+          <p>The moves supply the forks. I space the first branches at the golden angle and let a fluid carry the ink. Each capture has its own tree. Changing the question lights different paths through the same tree.</p>
+          <p>The fluid is an exact unforced solution of the three-dimensional Navier–Stokes equations. Two horizontal waves vary with height. The drawing shows the ink at time 0.68 while you turn the view.</p>
+          <p><a href={swirl + '/blob/main/figures/in-plain-sight.md'}>The calculation and the print</a> · <a href={swirl + '/blob/main/figures/bluff.html'}>Source of the four pictures</a></p>
+        </details>
+      </div>
+    </section>
+    <footer>
+      <h2>Now give the other player a penny.</h2>
+      <p>In Swirl you live inside the experiment. You can keep what you observe. Can you use it to build the experiment again for somebody else?</p>
+      <nav aria-label="Continue with Swirl">
+        <a href={swirl + '/blob/main/onboarding/README.md'}>Take the next deal ↗</a>
+        <a href={swirl + '/tree/main/papers'}>Read the papers ↗</a>
+      </nav>
+    </footer>
+  </main>
+  <script>
+    import '../swirl/index.js';
+  </script>
+</body>
+</html>
+
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #fff;
+    --ink: #101d33;
+    --blue: #075ec3;
+    --muted: #506078;
+    --rule: #d9e1e9;
+    --wash: #edf6ff;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #071820; --ink: #f5f2e8; --blue: #83c5ff; --muted: #a5bccb; --rule: #324750; --wash: #15374c; }
+    #spiral img { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; width: min(89%, 1420px); background: var(--paper); color: var(--ink); font: 1.25rem/1.45 "Times New Roman", Times, serif; }
+  h1, h2, p, figure { margin: 0; }
+  h1, h2 { font-weight: normal; line-height: 1; }
+  a, summary { color: var(--blue); text-underline-offset: .2em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, #spiral:focus-visible { outline: 3px solid #e67d2c; outline-offset: 4px; }
+  header, nav, .controls { display: flex; align-items: center; gap: 1.8rem; }
+  header, footer nav, .controls, summary, figcaption { font: 0.96rem/1.4 var(--sans); }
+  header { justify-content: space-between; padding: 1.35rem 0; border-bottom: 1px solid var(--rule); }
+  header a { text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+  header .author { font: italic 1.33rem/1 "Times New Roman", serif; color: var(--ink); }
+  .front { display: grid; grid-template-columns: 36% minmax(0,1fr); align-items: center; gap: 0 3%; }
+  .offer { padding: 2rem 0; }
+  h1 { font: italic clamp(7rem,12vw,12.5rem)/.92 "Times New Roman", Times, serif; letter-spacing: -.062em; margin: 0 0 .16em -.03em; }
+  h2 { font-size: clamp(1.9rem,2.8vw,3.1rem); letter-spacing: -.045em; line-height: 1.09; }
+  .offer p { font-size: clamp(1.18rem,1.6vw,1.55rem); max-width: 20em; margin: .8em 0 1.2em; text-wrap: pretty; }
+  .controls { gap: .45rem; flex-wrap: wrap; }
+  main:not(.interactive) .controls { display: none; }
+  main:not(.interactive) .reading { display: block; }
+
+  button { font: inherit; font-weight: 500; background: transparent; color: var(--ink); border-radius: 2rem; border: 1px solid var(--rule); padding: .68em 1.12em; cursor: pointer; min-height: 44px; }
+  button:is(:hover,:focus-visible) { background: var(--wash); border-color: var(--blue); }
+  button[aria-pressed="true"] { color: var(--paper); background: var(--blue); border-color: var(--blue); }
+  .front figure { position: relative; margin: .9rem 0 1.4rem; }
+  #spiral { width: 100%; height: clamp(430px, min(66svh, 48vw), 800px); position: relative; cursor: grab; touch-action: pan-y; user-select: none; }
+  #spiral:active { cursor: grabbing; }
+  #spiral img, #spiral canvas { display: block; position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none; object-fit: contain; }
+  #spiral.ready img { visibility: hidden; }
+  .motion { justify-content: flex-end; position: absolute; inset: auto 0 -12px auto; font-size: .82rem; color: var(--muted); }
+  .motion button { color: var(--blue); text-decoration: underline; text-underline-offset: .16em; border: none; padding: 0 .4em; min-width: 3.5rem; }
+  .reading { grid-column: 1 / -1; display: grid; grid-template-columns: 36% minmax(0,1fr); gap: 3%; padding: 1.65rem 0; align-items: center; border-block: 1px solid var(--rule); }
+  .answer { display: grid; grid-template-columns: 32% 1fr; align-items: center; gap: 1.3rem; min-height: 5em; }
+  .number { line-height: 1.05; }
+  #count { display: block; font-size: clamp(2.8rem,4.3vw,5rem); letter-spacing: -.055em; }
+  #kind, #explanation { font: 1rem/1.46 var(--sans); color: var(--muted); }
+  #kind { display: inline-block; margin-top: .35em; }
+  #explanation { max-width: 34em; }
+  #position { display: grid; grid-template-columns: 36% 1fr; gap: 3%; align-items: start; padding: clamp(3rem,7vw,6.5rem) 0; }
+  .board img { display: block; width: min(100%, 364px); height: auto; }
+  figcaption { margin-top: 1rem; color: var(--muted); line-height: 1.65; }
+  .text { max-width: 32em; }
+  .text p, footer p { margin-top: 1em; }
+  summary { width: fit-content; cursor: pointer; margin-top: 1.5rem; }
+  footer { padding: clamp(3rem,6vw,5rem) 0; border-top: 1px solid var(--rule); }
+  footer p { max-width: 32em; margin-bottom: 1.5em; }
+  footer nav { flex-wrap: wrap; gap: 1rem 1.75rem; }
+  @media (max-width: 1100px) {
+    body { width: 92%; }
+    .controls { font-size: .87rem; gap: .3rem; }
+    button { padding-inline: .88em; }
+    .motion { font-size: .78rem; }
+    .motion span { max-width: 7.3em; text-align: right; }
+    .board img { max-width: 95%; }
+    .answer { gap: .7rem; }
+  }
+  @media (max-width: 890px) {
+    body { width: 89%; }
+    .front, #position { display: flex; flex-direction: column; align-items: stretch; }
+    .offer { padding: 1.4rem 0 0; text-align: center; }
+    h1 { font-size: clamp(5.3rem,14vw,8rem); margin-bottom: .12em; }
+    .offer p { margin: .6em auto .9em; max-width: 25em; }
+    .controls { justify-content: center; }
+    .front figure { margin: .7rem 0; }
+    #spiral { height: min(68vw, 46svh); min-height: 224px; }
+    .motion { justify-content: center; position: relative; inset: auto; margin: -.2rem auto 0; gap: .38rem; }
+    .motion span { max-width: none; }
+    .reading { display: flex; flex-direction: column; align-items: stretch; gap: 1.2rem; padding: 1.15rem 0 1.8rem; }
+    .answer { grid-template-columns: 30% 1fr; gap: 5%; min-height: 6em; }
+    #position { gap: 2.3rem; }
+    .board { text-align: center; }
+    .board img { margin: auto; width: min(80vw, 340px); }
+    .text { margin: auto; }
+  }
+  @media (max-width: 540px) {
+    header { font-size: .85rem; padding: 1rem 0; gap: .5rem; }
+    header .author { font-size: 1.1rem; }
+    header nav { gap: 1rem; }
+    .offer h2 { font-size: 1.75rem; }
+    .offer p { font-size: 1.06rem; line-height: 1.34; }
+    #kind { font-size: .86rem; }
+    #explanation { font-size: .925rem; }
+    #count { font-size: clamp(2rem,9.4vw,3rem); }
+    .front figure { margin-bottom: .25rem; }
+    .reading { gap: .75rem; }
+    .answer { min-height: 5em; }
+  }
+  @media (max-width: 390px) {
+    header nav { gap: .65rem; }
+    header { font-size: .77rem; }
+    header .author { font-size: 1rem; }
+    button { padding-inline: .72em; }
+    .controls { font-size: .81rem; }
+  }
+</style>

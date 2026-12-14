@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 368" font-family="Georgia,serif" font-size="11">
+<title>Black to move after 5. Nxe5</title>
+<desc>r2qkbnr/ppp2ppp/2np4/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R</desc>
+<defs>
+<symbol id="p" viewBox="0 0 44 44" aria-hidden="true"><g fill="#071a24" stroke="#d0d9c7" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M14 34q1-6 5-10c-8-5-4-15 3-15s11 10 3 15q4 4 5 10Z"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="r" viewBox="0 0 44 44" aria-hidden="true"><g fill="#071a24" stroke="#d0d9c7" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M12 34l2-16-4-3V7h6v5h4V7h5v5h4V7h6v8l-4 3 2 16Z"/><path d="M14 18h17M14 30h17"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="n" viewBox="0 0 44 44" aria-hidden="true"><g fill="#071a24" stroke="#d0d9c7" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M11 34q0-9 10-14l-8 3-6-3 8-10-1-5 6 3 4-4c8 6 11 19 10 30Z"/><path d="M23 10q8 9 6 18M17 14l1-1" stroke-width="2.6"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="b" viewBox="0 0 44 44" aria-hidden="true"><g fill="#071a24" stroke="#d0d9c7" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M14 34l3-7Q5 18 22 7q17 11 5 20l3 7ZM15 27h14M17 13l6 7"/><circle cx="22" cy="6" r="2.3"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="q" viewBox="0 0 44 44" aria-hidden="true"><g fill="#071a24" stroke="#d0d9c7" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M12 31L6 13l10 9-1-13 7 11 7-11-1 13 10-9-6 18v3H12Z"/><path d="M13 29q9-3 18 0"/><circle cx="6" cy="12" r="2"/><circle cx="15" cy="8" r="2"/><circle cx="29" cy="8" r="2"/><circle cx="38" cy="12" r="2"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="k" viewBox="0 0 44 44" aria-hidden="true"><g fill="#071a24" stroke="#d0d9c7" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M22 3v11M18 7h8" stroke-width="2.7"/><path d="M13 34v-6C0 13 12 9 18 15L22 11l4 4c6-6 18-2 5 13v6ZM13 28q9-4 18 0M18 15l4 10 4-10"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="P" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fffdf0" stroke="#162b32" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M14 34q1-6 5-10c-8-5-4-15 3-15s11 10 3 15q4 4 5 10Z"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="R" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fffdf0" stroke="#162b32" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M12 34l2-16-4-3V7h6v5h4V7h5v5h4V7h6v8l-4 3 2 16Z"/><path d="M14 18h17M14 30h17"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="N" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fffdf0" stroke="#162b32" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M11 34q0-9 10-14l-8 3-6-3 8-10-1-5 6 3 4-4c8 6 11 19 10 30Z"/><path d="M23 10q8 9 6 18M17 14l1-1" stroke-width="2.6"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="B" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fffdf0" stroke="#162b32" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M14 34l3-7Q5 18 22 7q17 11 5 20l3 7ZM15 27h14M17 13l6 7"/><circle cx="22" cy="6" r="2.3"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="Q" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fffdf0" stroke="#162b32" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M12 31L6 13l10 9-1-13 7 11 7-11-1 13 10-9-6 18v3H12Z"/><path d="M13 29q9-3 18 0"/><circle cx="6" cy="12" r="2"/><circle cx="15" cy="8" r="2"/><circle cx="29" cy="8" r="2"/><circle cx="38" cy="12" r="2"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+<symbol id="K" viewBox="0 0 44 44" aria-hidden="true"><g fill="#fffdf0" stroke="#162b32" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M22 3v11M18 7h8" stroke-width="2.7"/><path d="M13 34v-6C0 13 12 9 18 15L22 11l4 4c6-6 18-2 5 13v6ZM13 28q9-4 18 0M18 15l4 10 4-10"/><path d="M11 34h22l3 5H8Z"/></g></symbol>
+</defs>
+<rect x="0" y="0" width="46" height="46" fill="#e6f3fd"/>
+<use href="#r" x="3" y="3" width="40" height="40"/>
+<text x="2" y="11" fill="#082c50">8</text>
+<rect x="46" y="0" width="46" height="46" fill="#75add8"/>
+<rect x="92" y="0" width="46" height="46" fill="#e6f3fd"/>
+<rect x="138" y="0" width="46" height="46" fill="#75add8"/>
+<use href="#q" x="141" y="3" width="40" height="40"/>
+<rect x="184" y="0" width="46" height="46" fill="#e6f3fd"/>
+<use href="#k" x="187" y="3" width="40" height="40"/>
+<rect x="230" y="0" width="46" height="46" fill="#75add8"/>
+<use href="#b" x="233" y="3" width="40" height="40"/>
+<rect x="276" y="0" width="46" height="46" fill="#e6f3fd"/>
+<use href="#n" x="279" y="3" width="40" height="40"/>
+<rect x="322" y="0" width="46" height="46" fill="#75add8"/>
+<use href="#r" x="325" y="3" width="40" height="40"/>
+<rect x="0" y="46" width="46" height="46" fill="#75add8"/>
+<use href="#p" x="3" y="49" width="40" height="40"/>
+<text x="2" y="57" fill="#082c50">7</text>
+<rect x="46" y="46" width="46" height="46" fill="#e6f3fd"/>
+<use href="#p" x="49" y="49" width="40" height="40"/>
+<rect x="92" y="46" width="46" height="46" fill="#75add8"/>
+<use href="#p" x="95" y="49" width="40" height="40"/>
+<rect x="138" y="46" width="46" height="46" fill="#e6f3fd"/>
+<rect x="184" y="46" width="46" height="46" fill="#75add8"/>
+<rect x="230" y="46" width="46" height="46" fill="#e6f3fd"/>
+<use href="#p" x="233" y="49" width="40" height="40"/>
+<rect x="276" y="46" width="46" height="46" fill="#75add8"/>
+<use href="#p" x="279" y="49" width="40" height="40"/>
+<rect x="322" y="46" width="46" height="46" fill="#e6f3fd"/>
+<use href="#p" x="325" y="49" width="40" height="40"/>
+<rect x="0" y="92" width="46" height="46" fill="#e6f3fd"/>
+<text x="2" y="103" fill="#082c50">6</text>
+<rect x="46" y="92" width="46" height="46" fill="#75add8"/>
+<rect x="92" y="92" width="46" height="46" fill="#e6f3fd"/>
+<use href="#n" x="95" y="95" width="40" height="40"/>
+<rect x="138" y="92" width="46" height="46" fill="#75add8"/>
+<use href="#p" x="141" y="95" width="40" height="40"/>
+<rect x="184" y="92" width="46" height="46" fill="#e6f3fd"/>
+<rect x="230" y="92" width="46" height="46" fill="#75add8"/>
+<rect x="276" y="92" width="46" height="46" fill="#e6f3fd"/>
+<rect x="322" y="92" width="46" height="46" fill="#75add8"/>
+<rect x="0" y="138" width="46" height="46" fill="#75add8"/>
+<text x="2" y="149" fill="#082c50">5</text>
+<rect x="46" y="138" width="46" height="46" fill="#e6f3fd"/>
+<rect x="92" y="138" width="46" height="46" fill="#75add8"/>
+<rect x="138" y="138" width="46" height="46" fill="#e6f3fd"/>
+<rect x="184" y="138" width="46" height="46" fill="#ffc985"/>
+<use href="#N" x="187" y="141" width="40" height="40"/>
+<rect x="230" y="138" width="46" height="46" fill="#e6f3fd"/>
+<rect x="276" y="138" width="46" height="46" fill="#75add8"/>
+<rect x="322" y="138" width="46" height="46" fill="#e6f3fd"/>
+<rect x="0" y="184" width="46" height="46" fill="#e6f3fd"/>
+<text x="2" y="195" fill="#082c50">4</text>
+<rect x="46" y="184" width="46" height="46" fill="#75add8"/>
+<rect x="92" y="184" width="46" height="46" fill="#e6f3fd"/>
+<use href="#B" x="95" y="187" width="40" height="40"/>
+<rect x="138" y="184" width="46" height="46" fill="#75add8"/>
+<rect x="184" y="184" width="46" height="46" fill="#e6f3fd"/>
+<use href="#P" x="187" y="187" width="40" height="40"/>
+<rect x="230" y="184" width="46" height="46" fill="#75add8"/>
+<rect x="276" y="184" width="46" height="46" fill="#e6f3fd"/>
+<use href="#b" x="279" y="187" width="40" height="40"/>
+<rect x="322" y="184" width="46" height="46" fill="#75add8"/>
+<rect x="0" y="230" width="46" height="46" fill="#75add8"/>
+<text x="2" y="241" fill="#082c50">3</text>
+<rect x="46" y="230" width="46" height="46" fill="#e6f3fd"/>
+<rect x="92" y="230" width="46" height="46" fill="#75add8"/>
+<use href="#N" x="95" y="233" width="40" height="40"/>
+<rect x="138" y="230" width="46" height="46" fill="#e6f3fd"/>
+<rect x="184" y="230" width="46" height="46" fill="#75add8"/>
+<rect x="230" y="230" width="46" height="46" fill="#e6f3fd"/>
+<rect x="276" y="230" width="46" height="46" fill="#75add8"/>
+<rect x="322" y="230" width="46" height="46" fill="#e6f3fd"/>
+<rect x="0" y="276" width="46" height="46" fill="#e6f3fd"/>
+<use href="#P" x="3" y="279" width="40" height="40"/>
+<text x="2" y="287" fill="#082c50">2</text>
+<rect x="46" y="276" width="46" height="46" fill="#75add8"/>
+<use href="#P" x="49" y="279" width="40" height="40"/>
+<rect x="92" y="276" width="46" height="46" fill="#e6f3fd"/>
+<use href="#P" x="95" y="279" width="40" height="40"/>
+<rect x="138" y="276" width="46" height="46" fill="#75add8"/>
+<use href="#P" x="141" y="279" width="40" height="40"/>
+<rect x="184" y="276" width="46" height="46" fill="#e6f3fd"/>
+<rect x="230" y="276" width="46" height="46" fill="#75add8"/>
+<use href="#P" x="233" y="279" width="40" height="40"/>
+<rect x="276" y="276" width="46" height="46" fill="#e6f3fd"/>
+<use href="#P" x="279" y="279" width="40" height="40"/>
+<rect x="322" y="276" width="46" height="46" fill="#75add8"/>
+<use href="#P" x="325" y="279" width="40" height="40"/>
+<rect x="0" y="322" width="46" height="46" fill="#75add8"/>
+<use href="#R" x="3" y="325" width="40" height="40"/>
+<text x="2" y="333" fill="#082c50">1</text>
+<text x="38" y="366" fill="#082c50">a</text>
+<rect x="46" y="322" width="46" height="46" fill="#e6f3fd"/>
+<text x="84" y="366" fill="#082c50">b</text>
+<rect x="92" y="322" width="46" height="46" fill="#75add8"/>
+<use href="#B" x="95" y="325" width="40" height="40"/>
+<text x="130" y="366" fill="#082c50">c</text>
+<rect x="138" y="322" width="46" height="46" fill="#ffc985"/>
+<use href="#Q" x="141" y="325" width="40" height="40"/>
+<text x="176" y="366" fill="#082c50">d</text>
+<rect x="184" y="322" width="46" height="46" fill="#75add8"/>
+<use href="#K" x="187" y="325" width="40" height="40"/>
+<text x="222" y="366" fill="#082c50">e</text>
+<rect x="230" y="322" width="46" height="46" fill="#e6f3fd"/>
+<text x="268" y="366" fill="#082c50">f</text>
+<rect x="276" y="322" width="46" height="46" fill="#75add8"/>
+<text x="314" y="366" fill="#082c50">g</text>
+<rect x="322" y="322" width="46" height="46" fill="#e6f3fd"/>
+<use href="#R" x="325" y="325" width="40" height="40"/>
+<text x="360" y="366" fill="#082c50">h</text>
+</svg>
