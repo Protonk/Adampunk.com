@@ -189,7 +189,7 @@ I like finding the promise, premise and limits of machine image generation by ta
 
 ### Teaching
 
-I teach Information Visualization. Students who are supposedly “bad at tools” are often encountering concentrated history. Somebody made all those decisions. Frequently several somebodies, decades apart.
+I’ve taught and love teaching Information Visualization at the University of Washington. Students who are supposedly “bad at tools” are often encountering concentrated history. Somebody made all those decisions. Frequently several somebodies, decades apart.
 
 * HCDE 411 — Information Visualization (Undergraduate), Autumn 2022, then Spring 2023, Autumn 2023 and Winter 2024 with Murtaza Ali.
 * HCDE 511 — Information Visualization (Masters), Winter 2023 with Murtaza Ali and Summer 2023 with Dr. Brock Craft.
