@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/SiteLayout.astro
 title: Fix your bearing in the hurricane
-description: Adam Hyland on mathematics, computer arithmetic, and operating systems. Read the papers, check the proofs, or try PolicyWitness on macOS.
+description: How much can you know about a system from the outside, and how much of the answer did you put there yourself?
 ---
 
 # Adam Hyland
