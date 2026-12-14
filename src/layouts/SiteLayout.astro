@@ -38,9 +38,17 @@ const { title, description } = Astro.props.frontmatter;
 		overflow-wrap: anywhere;
 	}
 
-	h1, h2, h3 {
+	h1, h2, h3, h4 {
 		line-height: 1.15;
 		scroll-margin-top: 1rem;
+	}
+
+	nav p {
+		text-wrap: balance;
+	}
+
+	nav a {
+		white-space: nowrap;
 	}
 
 	li + li {
