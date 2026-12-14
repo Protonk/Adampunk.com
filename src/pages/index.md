@@ -27,8 +27,8 @@ I work on mathematics, computer arithmetic, operating systems, and the peculiar 
     <a href="#peer-reviewed-publications">Publications</a>
   </p>
   <p><strong>Elsewhere</strong><br>
-    <a href="#miscellany">Miscellany</a>&nbsp;·
     <a href="#hire-me">Hire me</a>&nbsp;·
+    <a href="#miscellany">Miscellany</a>&nbsp;·
     <a href="https://github.com/Protonk">GitHub</a>&nbsp;·
     <a href="mailto:adam@adampunk.com">Email</a>
   </p>
@@ -87,12 +87,6 @@ Whether that independence transfers to P versus NP is an open question. I’ve l
 A study of observers, clocks, and improper motion. We build mechanisms that depart, reverse, and return, then investigate what their return certifies, what they can forget, and what they have to carry forward to do it again. There are triangles, harmonic sums, and a two-player game you can print out.
 
 [Read *Back Where?*](https://github.com/Protonk/widdershins/blob/main/papers/back-where/back-where.pdf) · [Experiments and proofs](https://github.com/Protonk/widdershins)
-
-#### [It hath no bottom](/documents/it-hath-no-bottom-coda.pdf)
-
-“What’s the *i* doing in there?” A student and a teacher start with Euler’s identity and end up with a deck of cards, a clock, and a penny.
-
-[Read the dialogue](/documents/it-hath-no-bottom-coda.pdf) · December 7, 2026
 
 ### Experiments in project management
 
@@ -199,12 +193,6 @@ I teach Information Visualization, which is tool-laden in the way modern life is
 
 ---
 
-## Miscellany
-
-[Missing on the net](/topics/missing) — documents that should be findable, but aren’t.
-
----
-
 ## Hire me
 
 I like problems where getting an answer is considerably easier than establishing that it’s right.
@@ -216,3 +204,15 @@ I’m particularly interested in old infrastructure, mathematical computation, o
 **If you’ve got a problem that has survived several competent attempts to solve it, I’d love to hear about it.**
 
 [adam@adampunk.com](mailto:adam@adampunk.com)
+
+---
+
+## Miscellany
+
+[Missing on the net](/topics/missing) — documents that should be findable, but aren’t.
+
+### [It hath no bottom](/documents/it-hath-no-bottom-coda.pdf)
+
+“What’s the *i* doing in there?” A student and a teacher start with Euler’s identity and end up with a deck of cards, a clock, and a penny.
+
+[Read the dialogue](/documents/it-hath-no-bottom-coda.pdf) · December 7, 2026
