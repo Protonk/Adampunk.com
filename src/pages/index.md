@@ -46,13 +46,11 @@ You ask macOS whether a sandboxed process can open a file. It says no. You have 
 
 [PolicyWitness](https://github.com/Protonk/PolicyWitness) is an instrument I built to investigate questions like this. It applies sandbox policies to disposable processes, obtains predictions about their behavior, has them attempt operations, and puts the evidence together in a single record you can inspect.
 
-Among the more entertaining engineering problems is getting a process to tell you what happened after you’ve forbidden it from communicating.
+I also had to get a process to tell me what happened after I’d forbidden it from communicating.
 
 [Download PolicyWitness](https://github.com/Protonk/PolicyWitness/releases) · [Architecture tour](https://github.com/Protonk/PolicyWitness/blob/main/docs/ARCHITECTURE.md) · [Source](https://github.com/Protonk/PolicyWitness)
 
 ### Mathematics
-
-I’ve been doing some mathematics. Quite a bit of it, actually.
 
 #### [Swirl](/swirl/)
 
@@ -64,7 +62,7 @@ I’ll show you every piece on the board. Pick a piece to take and I’ll draw y
 
 Draw a circle with 24 marks. I start at four, take two forward steps, pass zero once, and finish at eight. You know exactly how far I went. *Were my steps equal?*
 
-*Landfall* is a book of seven papers about what someone else can work out from the marks you leave. Along the way we encounter logarithmic rulers, irrational rotations, arithmetic machines, and the surprisingly consequential business of deciding where to put a mark. Bring a pencil. A friend helps.
+*Landfall* is a book of seven papers about what someone else can work out from the marks you leave. Bring a pencil. A friend helps.
 
 [Read the book](https://github.com/Protonk/landfall/blob/main/papers/book/LANDFALL.pdf) · [Introduction](https://github.com/Protonk/landfall/blob/main/papers/book/introduction.md) · [Formal proofs](https://github.com/Protonk/landfall/blob/main/papers/book/library.md)
 
@@ -110,11 +108,11 @@ There are a remarkable number of ways for two broken instruments to agree. Which
 
 *Make it just so.*
 
-“Can you look into this and get back to me?” is a remarkably sophisticated piece of organizational technology.
+“Can you look into this and get back to me?” is a sophisticated piece of organizational technology.
 
 Stewart is an experimental service for commissioning inquiries from AI agents. You supply a question, a selection of materials, a form for the answer, and limits on the investigation. Stewart preserves the commission, equips an auditor to investigate it, and sees to it that you get the answer the auditor actually gave.
 
-One of my favorite features is that you can commission an auditor to figure out what question you ought to be asking and then investigate it.
+You can commission an auditor to figure out what question you ought to be asking and then investigate it.
 
 [Worked examples](https://github.com/Protonk/stewart/tree/main/examples/questions) · [Design](https://github.com/Protonk/stewart/blob/main/DESIGN.md) · [Releases](https://github.com/Protonk/stewart/releases)
 
@@ -124,9 +122,7 @@ One of my favorite features is that you can commission an auditor to figure out 
 
 Suppose I interrupt you to ask you to keep an account of what you’re doing. What are you doing now?
 
-Berman lets me intervene intermittently in the work of a software agent. I can ask it to take occasional notes, keep a handover current, attend to something that might happen, or simply correspond with me. An episode can span several sittings. In between, the project has a life of its own.
-
-I’m particularly interested in what asking someone to pay attention to their work does to the work. Berman lets me keep the account they give me alongside a separate record of what I was able to observe.
+Berman lets me correspond intermittently with a software agent. I can keep the account it gives me alongside a separate record of what I was able to observe.
 
 Most days Berman does absolutely nothing. This is an important feature.
 
@@ -181,7 +177,7 @@ I’m interested in how arithmetic becomes infrastructure. People negotiate it, 
 
 ### Interpretability and robustness of large language models
 
-With [Ruoxi Shang](https://ruoxishang.com), I looked at what it means to treat LLMs as trustworthy interfaces to computing. In spring 2023 we taught *Interpreting Robustness* at the University of Washington, connecting interpretability and robustness across a literature that treated them separately. I don’t like to crow about my own work but students in this class saw 2026 in advance.
+With [Ruoxi Shang](https://ruoxishang.com), I looked at what it means to treat LLMs as trustworthy interfaces to computing. In spring 2023 we taught *Interpreting Robustness* at the University of Washington, connecting interpretability and robustness across a literature that treated them separately.
 
 ### AI image generation
 
@@ -189,11 +185,11 @@ I like finding the promise, premise and limits of machine image generation by ta
 
 * [Generative AI Glitch Art: Looking for meaning in all the wrong places](https://youtu.be/r-V-qqLJLF8) — talk for VCU’s Workshop on the Workshop, March 14, 2023.
 * [Grappling with widespread machine image generation](/presentations/GATech-CS3001-generation.pdf) — slides for Georgia Tech CS3001, July 19, 2023.
-* **Hands Are Hard: Unlearning How We Talk About Machine Learning in the Arts** (listed below) starts from a simple wager: one good way to understand a generator is to study where it fails *reliably*, and then work outward from that fracture. We find the fracture extends out from diffusion models into humanity.
+* *Hands Are Hard* starts from a simple wager. One good way to understand a generator is to study where it fails *reliably*.
 
 ### Teaching
 
-I teach Information Visualization, which is tool-laden in the way modern life is tool-laden. A core premise of my teaching is that students aren’t “bad at tools” so much as they’re encountering concentrated history: interfaces that embody thousands of person-hours, compromises, and hidden assumptions. Good visualization—and a lot of what we call *learning*—happens when we struggle with that together without pretending it should be effortless.
+I teach Information Visualization. Students who are supposedly “bad at tools” are often encountering concentrated history. Somebody made all those decisions. Frequently several somebodies, decades apart.
 
 * HCDE 411 — Information Visualization (Undergraduate), Autumn 2022, then Spring 2023, Autumn 2023 and Winter 2024 with Murtaza Ali.
 * HCDE 511 — Information Visualization (Masters), Winter 2023 with Murtaza Ali and Summer 2023 with Dr. Brock Craft.
