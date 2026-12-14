@@ -214,5 +214,3 @@ I’m particularly interested in old infrastructure, mathematical computation, o
 ### [It hath no bottom](/documents/it-hath-no-bottom-coda.pdf)
 
 “What’s the *i* doing in there?” A student and a teacher start with Euler’s identity and end up with a deck of cards, a clock, and a penny.
-
-[Read the dialogue](/documents/it-hath-no-bottom-coda.pdf) · December 7, 2026
