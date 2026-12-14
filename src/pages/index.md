@@ -82,7 +82,7 @@ For the three-dimensional, periodic, unforced Navier–Stokes equations, I const
 
 In *the master’s tools?* I investigate the relationship between computation, description, and proof. Assuming ZFC is consistent, I construct a program that decides graph three-colourability on every standard input, yet ZFC can prove neither that the language so presented belongs to P nor that it lies outside P.
 
-Whether that independence transfers to P versus NP is an open question. I’ve left the work on the table.
+We treat P ≠ NP as an open question today, and we will tomorrow. I think you can make up your mind [in three minutes](https://github.com/Protonk/swirl/blob/main/papers/three-minutes-exactly/three-minutes-exactly.pdf), exactly.
 
 [Read the book](https://github.com/Protonk/Martingale/blob/main/paper/the-masters-tools.pdf) · [Where the argument stands](https://github.com/Protonk/Martingale/blob/main/STATUS.md)
 
