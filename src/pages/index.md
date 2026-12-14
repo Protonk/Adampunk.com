@@ -98,6 +98,14 @@ A study of observers, clocks, and improper motion. We build mechanisms that depa
 
 I like project management. I also like experimenting with project management, an activity considerably easier to undertake now that I can subject a computer to my managerial innovations.
 
+I write quite a bit of software with, via, because of and despite AI agents. My preferred managerial posture toward them is one of *ruthless nonchalance*.
+
+Suppose I send two agents off to investigate a problem. They return with the same answer. I check. They’re right.
+
+What did I send the second one for?
+
+There are a remarkable number of ways for two broken instruments to agree. Which one happened just now? I don’t know. Do you?
+
 #### [Stewart](https://github.com/Protonk/stewart)
 
 *Make it just so.*
@@ -201,15 +209,11 @@ I teach Information Visualization, which is tool-laden in the way modern life is
 
 ## Hire me
 
-I like problems where getting an answer is considerably easier than establishing that it’s right.
+I like problems that have survived several competent attempts to solve them.
 
-If you’re putting AI agents to work on a substantial engineering or research problem, I can help you figure out what to delegate, what to measure, and how to tell when you’re making progress. I build the instruments, interfaces, and experiments that make those judgments possible. I also write the software.
+I’m particularly fond of the ones where everybody got the same answer.
 
-I’m particularly interested in old infrastructure, mathematical computation, operating systems, and new technology encountering the accumulated decisions of several generations of engineers.
-
-**If you’ve got a problem that has survived several competent attempts to solve it, I’d love to hear about it.**
-
-[adam@adampunk.com](mailto:adam@adampunk.com)
+If you’re putting AI agents to work on a substantial engineering or research problem, I can help.
 
 ---
 
