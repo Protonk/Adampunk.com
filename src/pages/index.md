@@ -211,6 +211,4 @@ I’m particularly interested in old infrastructure, mathematical computation, o
 
 [Missing on the net](/topics/missing) — documents that should be findable, but aren’t.
 
-### [It hath no bottom](/documents/it-hath-no-bottom-coda.pdf)
-
-“What’s the *i* doing in there?” A student and a teacher start with Euler’s identity and end up with a deck of cards, a clock, and a penny.
+[It hath no bottom](/documents/it-hath-no-bottom-coda.pdf) — a dialogue about Euler’s identity, a deck of cards, a clock, and a penny.
