@@ -9,7 +9,9 @@ description: Adam Hyland on mathematics, computer arithmetic, and operating syst
 <nav aria-label="On this page">
   [<a href="#policywitness">PolicyWitness</a>]
   [<a href="#mathematics">Mathematics</a>]
+  [<a href="#experiments-in-project-management">Project&nbsp;management</a>]
   [<a href="#hire-me">Hire&nbsp;me</a>]
+  [<a href="#fixture-driven-design">bricolage</a>]
   [<a href="#teaching">Teaching</a>]
   [<a href="#peer-reviewed-publications">Publications</a>]
 </nav>
@@ -82,6 +84,38 @@ A study of observers, clocks, and improper motion. We build mechanisms that depa
 
 ---
 
+## Experiments in project management
+
+I like project management. I also like experimenting with project management, an activity considerably easier to undertake now that I can subject a computer to my managerial innovations.
+
+### [Stewart](https://github.com/Protonk/stewart)
+
+*Make it just so.*
+
+“Can you look into this and get back to me?” is a remarkably sophisticated piece of organizational technology.
+
+Stewart is an experimental service for commissioning inquiries from AI agents. You supply a question, a selection of materials, a form for the answer, and limits on the investigation. Stewart preserves the commission, equips an auditor to investigate it, and sees to it that you get the answer the auditor actually gave.
+
+One of my favorite features is that you can commission an auditor to figure out what question you ought to be asking and then investigate it.
+
+[Worked examples](https://github.com/Protonk/stewart/tree/main/examples/questions) · [Design](https://github.com/Protonk/stewart/blob/main/DESIGN.md) · [Releases](https://github.com/Protonk/stewart/releases)
+
+### [Berman](https://github.com/Protonk/berman)
+
+*Project management by correspondence.*
+
+Suppose I interrupt you to ask you to keep an account of what you’re doing. What are you doing now?
+
+Berman lets me intervene intermittently in the work of a software agent. I can ask it to take occasional notes, keep a handover current, attend to something that might happen, or simply correspond with me. An episode can span several sittings. In between, the project has a life of its own.
+
+I’m particularly interested in what asking someone to pay attention to their work does to the work. Berman lets me keep the account they give me alongside a separate record of what I was able to observe.
+
+Most days Berman does absolutely nothing. This is an important feature.
+
+[How it works](https://github.com/Protonk/berman) · [Reading an episode](https://github.com/Protonk/berman/blob/main/docs/records.md) · [An example assignment](https://github.com/Protonk/berman/blob/main/src/berman/templates/note-taking.md)
+
+---
+
 ## Hire me
 
 I like problems where getting an answer is considerably easier than establishing that it’s right.
@@ -103,6 +137,45 @@ I’m interested in how arithmetic becomes infrastructure. People negotiate it, 
 * In 2009 I wrote the English Wikipedia article about the **fast inverse square root**. It accidentally became famous. I now maintain [0x5f37642f.com](https://0x5f37642f.com), a guided tour through the trick, its folklore, and what it reveals about floating-point arithmetic. I also maintain [frsrr](https://github.com/Protonk/frsrr), an R package that parallelizes and rigorously instruments those four lines of C.
 * I was secretary of the **IEEE 754** study group and co-secretary of the working group from 2024–2026, governing binary and decimal floating point excluding the machine-learning formats covered under P3109.
 * [BIDDER](https://github.com/Protonk/BIDDER) generates number sequences with algebraically exact leading-digit uniformity by encoding Arithmetic Congruence Monoids as Champernowne reals. A keyed Speck permutation layers disorder on top without breaking the proof. Easier than it looks, actually.
+
+---
+
+## Fixture-driven design
+
+### [bricolage](https://github.com/Protonk/bricolage)
+
+<figure class="fixtures">
+  <div>
+    <img src="/bricolage/ladybug.jpg" alt="A red ladybug on a green leaf" width="330" height="247" loading="lazy">
+    <img src="/bricolage/hydrant.jpg" alt="A red fire hydrant with a green cap among weeds" width="250" height="333" loading="lazy">
+    <img src="/bricolage/bridge.jpg" alt="A red covered bridge over a wooded stream" width="330" height="213" loading="lazy">
+    <img src="/bricolage/bench.jpg" alt="A red bench between two hedges" width="250" height="334" loading="lazy">
+  </div>
+  <figcaption>What do a ladybug, a fire hydrant, a covered bridge and a park bench have in common?</figcaption>
+  <details>
+    <summary>Photograph credits</summary>
+    <ul>
+      <li><a href="https://commons.wikimedia.org/?curid=18106682">Ladybird on leaf</a> by Vook, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+      <li><a href="https://commons.wikimedia.org/?curid=132665871">Fire hydrant in Ewing Township, New Jersey</a> by Famartin, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+      <li><a href="https://commons.wikimedia.org/?curid=23364828">Neils Red Covered Bridge</a> by JERRYE &amp; ROY KLOTZ MD, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+      <li><a href="https://commons.wikimedia.org/?curid=3451983">Eyrignac Manor, red bench</a> by TwoWings, public domain</li>
+    </ul>
+  </details>
+</figure>
+
+I have photographs of all four in a directory called [Red-Accents-in-Green](https://github.com/Protonk/bricolage/tree/main/Fixtures/Heaps/Similarity/Red-Accents-in-Green). I also have a collection of [puddle reflections](https://github.com/Protonk/bricolage/tree/main/Fixtures/Heaps/Similarity/Puddle-Inversions), a collection of hand axes, and a collection in which the University of Michigan’s card catalog rubs shoulders with the international shipping industry.
+
+I’ve been experimenting with fixture-driven design for an image similarity system called *hazy*. At present hazy is a small collection of experiments. The apparatus for supplying it with things to look at is getting quite elaborate.
+
+bricolage lets me assemble a little world of images, hand it to a program, throw it away, and ask for another one. The program gets the images and knows nothing about my reasons for collecting them. If something interesting happens I can decide afterward to keep a record of that world, where its inhabitants came from, and who else might have been there.
+
+I’m interested in what happens to the design of a system when its fixtures are easy come, easy go.
+
+I have no idea yet how useful this will be.
+
+[Fixture catalog](https://github.com/Protonk/bricolage/tree/main/Fixtures) · [How to draw a world](https://github.com/Protonk/bricolage/tree/main/Fixtures/Sampler) · [What a world contains](https://github.com/Protonk/bricolage/blob/main/WORLD.md)
+
+---
 
 ## Interpretability and robustness of large language models
 
