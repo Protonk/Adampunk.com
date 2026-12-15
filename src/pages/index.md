@@ -106,7 +106,7 @@ There are a remarkable number of ways for two broken instruments to agree. Which
 
 #### [Stewart](https://github.com/Protonk/stewart)
 
-*Make it just so.*
+*Make it **just** so*
 
 “Can you look into this and get back to me?” is a sophisticated piece of organizational technology.
 
@@ -153,7 +153,7 @@ Most days Berman does absolutely nothing. This is an important feature.
 
 I have photographs of all four in a directory called [Red-Accents-in-Green](https://github.com/Protonk/bricolage/tree/main/Fixtures/Heaps/Similarity/Red-Accents-in-Green). I also have a collection of [puddle reflections](https://github.com/Protonk/bricolage/tree/main/Fixtures/Heaps/Similarity/Puddle-Inversions), a collection of hand axes, and a collection in which the University of Michigan’s card catalog rubs shoulders with the international shipping industry.
 
-I’ve been experimenting with fixture-driven design for an image similarity system called *hazy*. At present hazy is a small collection of experiments. The apparatus for supplying it with things to look at is getting quite elaborate.
+I’ve been experimenting with fixture-driven design for an image similarity system called *hazy*. At present hazy is a small collection of experiments. The apparatus for supplying it with things to look at is getting quite elaborate, but I'm committed to allowing folks to build it and build with it, brick by irregular brick.
 
 bricolage lets me assemble a little world of images, hand it to a program, throw it away, and ask for another one. The program gets the images and knows nothing about my reasons for collecting them. If something interesting happens I can decide afterward to keep a record of that world, where its inhabitants came from, and who else might have been there.
 
