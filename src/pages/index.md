@@ -60,9 +60,9 @@ I’ll show you every piece on the board. Pick a piece to take and I’ll draw y
 
 #### [Lightning](/lightning/)
 
-*What does one spark leave for the next?*
+*Did old Ben Franklin really need that key?*
 
-Send two sparks from the same place. Try sending the second a little later. When do they first affect one another?
+At home he rigged up an iron rod and two bells. Sometimes a flash of lightning set the bells ringing. Sometimes it shut them up.
 
 #### [Landfall](https://github.com/Protonk/landfall)
 

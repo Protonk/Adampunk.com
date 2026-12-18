@@ -120,8 +120,10 @@ function expose(animate=true) {
   art=drawing(trial);
   reveal=animate&&!motion.matches?performance.now():0;
   timing(delay);
-  get('result').textContent=trial.first<0?'Their paths still agree with separate runs at step 147.':
-    'They first affect one another at step '+trial.first+'.';
+  const result=get('result');
+  if(trial.first<0) result.textContent='The second spark could pass for a copy of the first throughout the film.';
+  else if(trial.first===delay) result.textContent='The second spark takes a different path right from the start.';
+  else result.textContent='Until frame '+trial.first+', the second spark could pass for a copy of the first.';
   show();
 }
 
@@ -171,7 +173,7 @@ function edit(x,y) {
   const pin=get('pin');
   pin.style.left=hit.x+'px';pin.style.top=hit.y+'px';pin.hidden=false;
   if (art.points.length===before.length && art.points.every((x,i)=>x===before[i]))
-    get('result').textContent='One mark changed. Both paths held.';
+    get('result').textContent='You changed a junction. Both sparks took the same paths.';
 }
 stage.addEventListener('pointerdown',e=>{
   if(!e.isPrimary || e.button!==0)return;
