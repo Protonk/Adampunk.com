@@ -60,7 +60,7 @@ I’ll show you every piece on the board. Pick a piece to take and I’ll draw y
 
 #### [Lightning](/lightning/)
 
-*Did old Ben Franklin really need that key?*
+*Did ole Ben Franklin really need that key?*
 
 At home he rigged up an iron rod and two bells. Sometimes a flash of lightning set the bells ringing. Sometimes it shut them up.
 
