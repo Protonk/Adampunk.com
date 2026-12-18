@@ -1,0 +1,157 @@
+---
+const title = 'Lightning — Adam Hyland';
+const description = 'Send two sparks from the same place. What does the first leave for the second?';
+const experiment = 'https://github.com/Protonk/swirl/blob/main/growth/DISCHARGE.md';
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#05131c" />
+  <title>{title}</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href={new URL('/lightning/', Astro.site)} />
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={new URL('/lightning/two-sparks.jpg', Astro.site)} />
+  <meta property="og:image:alt" content="Blue and gold branches traced by a pair of sparks." />
+</head>
+<body>
+  <header>
+    <a class="author" href="/">← Adam Hyland</a>
+    <nav aria-label="Lightning">
+      <a href="/swirl/">Swirl</a>
+      <a href={experiment}>The experiment ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Lightning</h1>
+      <p>Send two sparks from the same place. The next pair will find the marks they left.</p>
+    </div>
+    <figure>
+      <div id="sky" role="img" tabindex="0" aria-label="Two branching discharges. Drag or use arrow keys to turn the drawing." aria-describedby="colours">
+        <img src="/lightning/two-sparks.jpg" alt="" fetchpriority="high" />
+        <canvas aria-hidden="true"></canvas>
+        <span id="pin" hidden></span>
+      </div>
+      <figcaption>
+        <p id="colours"><span class="blue">Blue</span> traces the first spark alone. <span class="gold">Gold</span> shows what the second changes.</p>
+        <div class="tools">
+          <button id="spin" type="button">Spin</button>
+          <button id="save" type="button">Save image</button>
+          <button id="copy" type="button">Copy link</button>
+        </div>
+      </figcaption>
+    </figure>
+    <div class="play">
+      <div class="actions">
+        <button id="again" type="button">Strike again</button>
+        <button id="forget" type="button">Start over</button>
+      </div>
+      <div class="timing" role="group" aria-label="Time between sparks">
+        <span>Steps apart</span>
+        <button type="button" data-delay="33" aria-pressed="true">33</button>
+        <button type="button" data-delay="34" aria-pressed="false">34</button>
+        <output id="held" hidden></output>
+      </div>
+      <p id="result" aria-live="polite" aria-atomic="true"></p>
+    </div>
+    <p class="hint">Drag to turn. Tap a branch to change one mark. Hold <i>Strike again</i> to set the interval.</p>
+  </main>
+  <script>
+    import '../lightning/index.js';
+  </script>
+</body>
+</html>
+
+<style>
+  :root {
+    color-scheme:dark;
+    --night:#05131c;
+    --ink:#fcf2dd;
+    --blue:#8ad4ff;
+    --gold:#ffc17c;
+    --muted:#abc2cc;
+    --line:#2b4651;
+    --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { width:min(90%, 1550px); margin:auto; color:var(--ink); background:var(--night);
+    font:1.25rem/1.42 "Times New Roman", Times, serif; }
+  h1, p, figure { margin:0; }
+  header, nav, .actions, .timing, .tools, figcaption { display:flex; align-items:center; gap:.6rem; font: .96rem/1.4 var(--sans); }
+  header { justify-content:space-between; padding:1.35rem 0; border-bottom:1px solid var(--line); }
+  header .author { font:italic 1.33rem/1 "Times New Roman", Times, serif; color:var(--ink); }
+  nav { gap:1.8rem; }
+  a { color:var(--blue); text-decoration:none; }
+  a:hover, .tools button:hover { text-decoration:underline; text-underline-offset:.2em; }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
+  main { display:grid; grid-template-columns:34% minmax(0,1fr); grid-template-rows:1fr auto 1fr;
+    gap:0 2%; padding:1.25rem 0 1.5rem; min-height:min(91svh,1090px); align-items:center; }
+  .intro { grid-area:1/1; align-self:end; }
+  h1 { font:italic clamp(5rem,8.55vw,9.4rem)/1 "Times New Roman",Times,serif; margin:0 0 .19em -.04em; letter-spacing:-.065em; }
+  .intro p { font-size:clamp(1.22rem,1.62vw,1.8rem); line-height:1.36; max-width:18.4em; text-wrap:pretty; }
+  .play { grid-area:2/1; }
+  .actions { margin:1.4rem 0 2.3rem; }
+  button { font:inherit; color:var(--ink); background:none; border-radius:3rem;
+    padding:.6em 1.22em; border:1px solid #425f6e; min-height:44px; cursor:pointer; touch-action:manipulation; }
+  button:hover { border-color:var(--blue); }
+  #again { border-color:var(--gold); color:var(--night); background:var(--gold); font-weight:550;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; min-width:8.3em; }
+  #again:is(:hover,:active) { background:#ffce99; }
+  .timing { font-size:.94rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .timing span { margin-right:.35rem; }
+  .timing button { min-width:44px; padding:.45em; }
+  button[aria-pressed=true] { color:var(--blue); background:#112c3e; border-color:#73bde8; }
+  #held { color:var(--gold); min-width:2ch; }
+  #result { margin-top:.6rem; font-size:clamp(1.1rem,1.36vw,1.4rem); max-width:19em; min-height:2.85em; text-wrap:pretty; }
+  .hint { grid-area:3/1; align-self:end; max-width:23em; font:.88rem/1.55 var(--sans); color:var(--muted); }
+  figure { grid-area:1/2/4; align-self:stretch; display:flex; flex-direction:column; }
+  #sky { position:relative; min-height:490px; flex:auto; user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:grab; }
+  #sky:active { cursor:grabbing; }
+  #sky img, #sky canvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; object-fit:contain; }
+  #pin { position:absolute; pointer-events:none; border:1px solid var(--ink); border-radius:50%; width:20px; height:20px; transform:translate(-50%,-50%); }
+  figcaption { align-items:baseline; justify-content:space-between; gap:0 1.4rem; flex-wrap:wrap; margin-top:.65rem; }
+  #colours { max-width:25em; color:var(--muted); font-size:.94rem; }
+  .blue { color:var(--blue); }
+  .gold { color:var(--gold); }
+  .tools { gap:1.18rem; font-size:.87rem; }
+  .tools button { padding:0; color:var(--blue); border:0; }
+  main:not(.ready) :is(.tools,.play,.hint) { visibility:hidden; }
+  main.ready img { visibility:hidden; }
+  @media(max-width:1100px) {
+    body { width:92%; }
+    .actions { gap:.42rem; font-size:.9rem; }
+    nav { gap:1.15rem; }
+    #colours { max-width:32em; }
+  }
+  @media(max-width:820px) {
+    body { width:90%; }
+    header { padding:1rem 0; }
+    header .author { font-size:1.1rem; }
+    nav { gap:1rem; font-size:.85rem; }
+    main { display:flex; flex-direction:column; padding:1rem 0; min-height:0; text-align:center; }
+    .intro,.hint { align-self:center; }
+    h1 { font-size:clamp(4.2rem,14vw,6.4rem); margin-bottom:.1em; }
+    .intro p { font-size:1.12rem; max-width:23em; margin:auto; }
+    figure { display:contents; }
+    #sky { width:100%; height:clamp(250px, min(89vw,47svh),520px); min-height:0; margin:.45rem 0; }
+    .actions,.timing,.tools,figcaption { justify-content:center; }
+    .actions { margin:0 0 .7rem; font-size:.97rem; }
+    .timing { font-size:.86rem; }
+    #result { font-size:1.09rem; min-height:0; max-width:22em; margin:.4rem auto 0; }
+    figcaption { order:4; width:100%; margin:1rem 0 .5rem; gap:.4rem; flex-direction:column; align-items:center; }
+    .hint { order:5; max-width:25em; font-size:.82rem; }
+    #colours { font-size:.88rem; max-width:24em; }
+  }
+  @media(max-width:380px) {
+    nav { gap:.7rem; font-size:.775rem; }
+    header .author { font-size:1rem; }
+    .intro p { font-size:1.04rem; }
+  }
+</style>

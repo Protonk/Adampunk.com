@@ -58,6 +58,12 @@ I also had to get a process to tell me what happened after I’d forbidden it fr
 
 I’ll show you every piece on the board. Pick a piece to take and I’ll draw you every way the next three moves can go. How far ahead have I looked?
 
+#### [Lightning](/lightning/)
+
+*What does one spark leave for the next?*
+
+Send two sparks from the same place. Try sending the second a little later. When do they first affect one another?
+
 #### [Landfall](https://github.com/Protonk/landfall)
 
 Draw a circle with 24 marks. I start at four, take two forward steps, pass zero once, and finish at eight. You know exactly how far I went. *Were my steps equal?*
