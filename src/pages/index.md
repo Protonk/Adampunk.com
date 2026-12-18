@@ -66,6 +66,16 @@ Draw a circle with 24 marks. I start at four, take two forward steps, pass zero 
 
 [Read the book](https://github.com/Protonk/landfall/blob/main/papers/book/LANDFALL.pdf) · [Introduction](https://github.com/Protonk/landfall/blob/main/papers/book/introduction.md) · [Formal proofs](https://github.com/Protonk/landfall/blob/main/papers/book/library.md)
 
+#### [Underhand](https://github.com/Protonk/underhand)
+
+*Are we coming or going? Does the universe have an end?*
+
+We thought we had pretty definite answers to those questions, but look closely and you’ll see the weight of a signed zero magnified so preposterously that in some calculations it goes off with a bang.
+
+Tell you what. I’ll give you infinite time and a deterministic universe. To take advantage of this with *absolute* certainty, *One Bit Is All You Need, And You Ain’t Got It*.
+
+[Read the paper](https://github.com/Protonk/underhand/blob/main/paper/one-bit-is-all-you-need-and-you-aint-got-it.pdf) · [Proof library](https://github.com/Protonk/underhand/blob/main/LIBRARY.md) · [Forays](https://github.com/Protonk/underhand/blob/main/forays/README.md)
+
 #### [Toromi](https://github.com/Protonk/toromi)
 
 *How much can a finite calculation tell you about whether a fluid will behave itself forever?*
