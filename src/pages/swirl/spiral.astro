@@ -1,0 +1,44 @@
+---
+const title = 'Spiral — Swirl';
+const description = 'An unforced Navier–Stokes flow carries 384 straight threads. Drag to turn, pinch or scroll to enter. Double-tap to return.';
+---
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#030811" />
+  <title>{title}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href={new URL('/swirl/spiral/', Astro.site)} />
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={new URL('/swirl/spiral.png', Astro.site)} />
+  <meta property="og:image:alt" content="Fine blue threads circle an opening in the dark." />
+  <noscript><style is:inline>canvas { background: url('/swirl/spiral.png') center / contain no-repeat; }</style></noscript>
+</head>
+<body>
+  <canvas tabindex="0" role="img" aria-label="A cylinder of threads carried by a shear. Drag or use arrow keys to turn. Pinch, scroll or use plus and minus to zoom. Double-tap or press Home to reset."></canvas>
+  <script>
+    import '../../swirl/spiral/index.js';
+  </script>
+</body>
+</html>
+
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #030811; }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline: 1px solid #57bce8; outline-offset: -1px; }
+</style>
