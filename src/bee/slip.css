@@ -1,0 +1,133 @@
+#slip {
+  --ice: #8fdce8;
+  --rose: #ff9a88;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  grid-template-columns: minmax(0,1fr);
+  padding: 10px max(12px,env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+}
+#stage {
+  position: relative;
+}
+#plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline-offset: -2px;
+}
+#read {
+  position: relative;
+  width: min(100%,900px);
+  margin: 0 auto;
+  padding: 7px 2px 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 7px;
+  text-align: center;
+}
+#plate,
+#read,
+.step {
+  touch-action: none;
+  cursor: ew-resize;
+}
+#slip .small {
+  font-size: 10px;
+  letter-spacing: .14em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#slipGuide {
+  color: var(--mute);
+}
+#gauge b,
+.eq {
+  color: var(--gold);
+}
+.ask {
+  color: var(--ice);
+}
+.giv,
+#slipGuide.giv {
+  color: var(--rose);
+}
+#note {
+  position: relative;
+  min-height: 73px;
+}
+#words {
+  font: italic clamp(14px,4.18vw,16px)/1.28 Georgia,serif;
+  color: #c6d6dd;
+  text-wrap: balance;
+}
+#words span {
+  display: block;
+}
+#words .shift {
+  margin-block: .42em;
+}
+/* Reserve the poem's space while the glass is open so words stay under the finger. */
+#words[hidden] {
+  display: block!important;
+  visibility: hidden;
+}
+#slipWho,
+#loupe {
+  position: absolute;
+  width: 100%;
+  left: 0;
+}
+#slipWho {
+  top: calc(50% - 36px);
+}
+#loupe {
+  top: calc(50% - 18px);
+  height: 54px;
+}
+.step {
+  position: absolute;
+  inset: 0 50% 0 0;
+  color: var(--gold);
+  font: 18px/1 Georgia,serif;
+  cursor: pointer;
+}
+.step span {
+  position: absolute;
+  top: 3px;
+  left: 2px;
+}
+#later {
+  inset: 0 0 0 50%;
+}
+#later span {
+  left: auto;
+  right: 2px;
+}
+@media (max-width:350px) {
+  #slip .small {
+    letter-spacing: .075em;
+  }
+}
+@media (max-height:440px) {
+  #slip {
+    padding-block: 3px calc(4px + env(safe-area-inset-bottom));
+  }
+  #read {
+    gap: 3px;
+    padding-top: 5px;
+  }
+  #words {
+    font-size: 14px;
+    line-height: 1.16;
+  }
+  #words .shift {
+    margin-block: .25em;
+  }
+}

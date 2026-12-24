@@ -1,5 +1,6 @@
 ---
 import '../bee/bee.css';
+import '../bee/slip.css';
 const title = 'The Unbabelable Eight';
 ---
 <!doctype html>
@@ -11,50 +12,72 @@ const title = 'The Unbabelable Eight';
   <link rel="canonical" href={new URL('/bee/',Astro.site)} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#071018" />
-  <meta name="description" content="The 2019 Scripps National Spelling Bee in motion. Follow 565 spellers through 1,390 turns and turn the final eight words through every possible assignment." />
+  <meta name="description" content="The 2019 Scripps National Spelling Bee in motion. Follow 565 spellers through 1,390 turns. Slide the words of the last twelve rounds past the spellings the children gave." />
 </head>
 <body>
   <main>
-    <canvas id="lantern" tabindex="0" aria-label="Drag to turn. Pinch or scroll to zoom. Double tap to reset. Tap a word to follow its speller."></canvas>
     <header>
       <div class="mast">
         <h1>The Unbabelable <em>Eight</em></h1>
-        <div class="small">Scripps National Spelling Bee <span>2019</span></div>
+        <div class="small"><span id="subject">Scripps National Spelling Bee</span> <span>2019</span></div>
       </div>
       <nav aria-label="View">
-        <button id="history" aria-pressed="true">Performance</button>
-        <button id="deals" aria-pressed="false">40,320 deals</button>
+        <button id="history" aria-controls="hoop" aria-pressed="true">Spellers Take Their Turns</button>
+        <button id="letters" aria-controls="slip" aria-pressed="false">Letters Slip into Line</button>
       </nav>
     </header>
-    <div id="tools">
-      <button id="find" title="Find a word or speller" aria-label="Find a word or speller"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button>
-      <button id="home" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 1.6 7"/></svg></button>
-    </div>
-    <section id="current" aria-label="Current turn">
-      <div class="small" id="place"></div>
-      <button id="word"></button>
-      <div id="attempt"></div>
-      <button id="who"></button>
-      <div id="trail"></div>
-    </section>
-    <div id="streak"><span class="small" id="run"></span><div id="beads"></div></div>
-    <section id="controls" aria-label="Performance controls">
-      <div class="bar">
-        <div id="scope"><button id="whole" aria-pressed="false">All 565</button><button id="finals" aria-pressed="true">Final 16</button></div>
-        <div id="options"><button id="again" hidden>Shift</button><button id="still">All at once</button><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-2 2-2 4-2h3m-3-3 3 3-3 3"/></svg><span>Redeal</span></button></div>
+    <section id="hoop" aria-labelledby="history">
+      <canvas id="lantern" tabindex="0" aria-label="Drag to turn. Pinch or scroll to zoom. Double tap to reset. Tap a word to follow its speller."></canvas>
+      <div id="tools">
+        <button id="find" title="Find a word or speller" aria-label="Find a word or speller"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button>
+        <button id="home" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 1.6 7"/></svg></button>
       </div>
-      <div class="transport">
-        <div class="buttons">
-          <button id="back" title="Play backwards" aria-label="Play backwards"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button>
-          <button id="play" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playShape" d="M9 6v12M15 6v12"/></svg></button>
-          <button id="next" title="Next turn" aria-label="Next turn"><svg viewBox="0 0 24 24"><path d="M5 5 16 12 5 19zM19 5v14"/></svg></button>
+      <section id="current" aria-label="Current turn">
+        <div class="small" id="place"></div>
+        <button id="word"></button>
+        <div id="attempt"></div>
+        <button id="who"></button>
+        <div id="trail"></div>
+      </section>
+      <div id="streak"><span class="small" id="run"></span><div id="beads"></div></div>
+      <section id="controls" aria-label="Performance controls">
+        <div class="bar">
+          <div id="scope"><button id="whole" aria-pressed="false">All 565</button><button id="finals" aria-pressed="true">Final 16</button></div>
+          <div id="options"><button id="again" hidden>Shift</button><button id="still">All at once</button><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-2 2-2 4-2h3m-3-3 3 3-3 3"/></svg><span>Redeal</span></button></div>
         </div>
-        <div class="rail"><input type="range" aria-label="Time" min="0" max="1" step="any" id="time" /><div id="rounds"></div></div>
-        <button id="speed">1×</button>
-      </div>
+        <div class="transport">
+          <div class="buttons">
+            <button id="back" title="Play backwards" aria-label="Play backwards"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button>
+            <button id="play" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playShape" d="M9 6v12M15 6v12"/></svg></button>
+            <button id="next" title="Next turn" aria-label="Next turn"><svg viewBox="0 0 24 24"><path d="M5 5 16 12 5 19zM19 5v14"/></svg></button>
+          </div>
+          <div class="rail"><input type="range" aria-label="Time" min="0" max="1" step="any" id="time" /><div id="rounds"></div></div>
+          <button id="speed">1×</button>
+        </div>
+      </section>
+      <section id="permutations" hidden></section>
+      <footer><a href="/swirl/">Swirl</a><span id="guide">Drag to turn · Tap a word</span><button id="deals" aria-controls="permutations" aria-pressed="false">40,320 deals</button><button id="credit">Sources</button></footer>
     </section>
-    <section id="permutations" hidden></section>
-    <footer><a href="/swirl/">Swirl</a><span id="guide">Drag to turn · Tap a word</span><button id="credit">Sources</button></footer>
+    <section id="slip" aria-labelledby="letters" hidden>
+      <div id="stage">
+        <canvas id="plate" tabindex="0" role="slider" aria-label="Slide the children’s spellings with a drag or the arrow keys. Tap a word to read it."></canvas>
+      </div>
+      <section id="read">
+        <div class="small" id="gauge"></div>
+        <div id="note">
+          <p id="words"><span class="ask">In blue, the words the children were given.</span>
+            <span class="giv">In rose, the words the children gave back.</span>
+            <span class="shift">One letter can slip the whole.</span>
+            <span>Slide one line past the other.</span>
+            <span class="eq">Where they agree, gold.</span></p>
+          <div class="small" id="slipWho" hidden></div>
+          <canvas id="loupe" role="img" hidden></canvas>
+        </div>
+        <div class="small" id="slipGuide">Drag sideways · Tap a word</div>
+        <button class="step" id="earlier" aria-label="One letter left"><span>←</span></button>
+        <button class="step" id="later" aria-label="One letter right"><span>→</span></button>
+      </section>
+    </section>
     <dialog id="drawer">
       <div class="head"><input id="search" type="search" placeholder="Word, name or number" aria-label="Word, name or number" /><button aria-label="Close" class="close">×</button></div>
       <div id="matches"></div>

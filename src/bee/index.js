@@ -1,3 +1,4 @@
+import { slip } from './slip.js';
 import { fan } from './fan.js';
 import { score } from './score.js';
 import { draw, opening, shape } from './lantern.js';
@@ -24,7 +25,9 @@ const state = {
   now: 0,
 };
 let deals, exploring = false, model, book, scene, frame = 0, then, prev = '', sized = false;
+let slipReady = false;
 function resize() {
+  if ($('hoop').hidden) return;
   const w = canvas.clientWidth,
     h = canvas.clientHeight,
     ratio = Math.min(2.5, devicePixelRatio || 1);
@@ -67,7 +70,7 @@ function rebuild() {
 }
 function animate(ms) {
   frame = 0;
-  if (!book) return;
+  if (!book || $('hoop').hidden) return;
   if (exploring) {
     deals.paint();
     then = null;
@@ -152,7 +155,7 @@ function seek(t) {
   request();
 }
 function focus(e) {
-  if (exploring) switchView(false);
+  if (exploring) navigate('');
   if (e.round < state.start || (e.person && !state.assignment.size && state.start === 9)) {
     state.start = 1;
     rebuild();
@@ -244,7 +247,6 @@ function readout() {
   $('beads').replaceChildren(...Array.from({ length: Math.min(e.run, 60) }, () => create('i', '')));
   $('streak').classList.toggle('long', e.run >= 15);
   $('again').hidden = !state.assignment.size;
-  $('history').textContent = state.assignment.size ? 'Restore history' : 'Performance';
   $('shuffle').querySelector('span').textContent = state.assignment.size ? 'Restore' : 'Redeal';
   $('shuffle').disabled = !e.person && !state.assignment.size;
 }
@@ -374,16 +376,14 @@ $('again').onclick = () => {
   });
   rebuild();
 };
-function switchView(value) {
+function showDeals(value) {
   play(0);
   state.selected = null;
   exploring = value;
   canvas.style.mixBlendMode = value ? 'screen' : 'normal';
-  pressed('history', !value);
   pressed('deals', value);
   for (const id of ['current', 'streak', 'controls', 'find']) $(id).hidden = value;
   $('permutations').hidden = !value;
-  $('history').textContent = 'Performance';
   canvas.setAttribute(
     'aria-label',
     value
@@ -393,7 +393,7 @@ function switchView(value) {
   $('guide').textContent = value ? 'First word · Tap a fan' : 'Drag to turn · Tap a word';
   if (value) {
     deals ??= fan(canvas, book, (order) => {
-      switchView(false);
+      navigate('');
       state.start = 9;
       state.assignment.clear();
       const original = book.rounds[20];
@@ -409,10 +409,40 @@ function switchView(value) {
     rebuild();
   }
 }
-$('history').onclick = () => switchView(false);
-$('deals').onclick = () => {
-  if (!exploring) switchView(true);
-};
+// The two drawings keep their own cursor. A trip to the letters should
+// neither advance the clock nor undo a redeal on the hoop.
+function showView() {
+  if (!book) return;
+  const letters = location.hash === '#slip', fanOpen = location.hash === '#deals';
+  const returning = $('hoop').hidden;
+  $('hoop').hidden = letters;
+  $('slip').hidden = !letters;
+  $('subject').textContent = letters ? 'Rounds 9–20' : 'Scripps National Spelling Bee';
+  pressed('letters', letters);
+  pressed('history', !letters && !fanOpen);
+  const title = letters ? 'letters' : fanOpen ? 'deals' : 'history';
+  document.title = $(title).textContent + ' · The Unbabelable Eight';
+  then = null;
+  if (letters) {
+    fingers.clear();
+    if (!slipReady) {
+      slip(book);
+      slipReady = true;
+    }
+  } else {
+    if (returning) resize();
+    if (fanOpen !== exploring) showDeals(fanOpen);
+  }
+}
+function navigate(hash) {
+  if (!book || location.hash === hash) return;
+  history.pushState(null, '', location.pathname + location.search + hash);
+  showView();
+}
+$('history').onclick = () => navigate('');
+$('letters').onclick = () => navigate('#slip');
+$('deals').onclick = () => navigate(exploring ? '' : '#deals');
+window.addEventListener('popstate', showView);
 const fingers = new Map();
 let moved = false, lastTap = 0;
 canvas.onpointerdown = (e) => {
@@ -497,6 +527,7 @@ fetch('/bee/record.json').then((r) => r.json()).then((data) => {
   book = score(data);
   resize();
   rebuild();
+  showView();
   document.querySelector('main').classList.add('ready');
 }).catch((err) => {
   $('word').textContent = 'Record unavailable';

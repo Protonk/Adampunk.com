@@ -62,6 +62,9 @@ main {
 main {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
   background: radial-gradient(ellipse at 60% 40%,#102330 0%,#091520 43%,#050b13 92%);
 }
 #lantern {
@@ -79,7 +82,6 @@ main {
 #lantern:active {
   cursor: grabbing;
 }
-header,
 footer,
 #controls {
   position: absolute;
@@ -101,7 +103,8 @@ nav,
   justify-content: space-between;
 }
 header {
-  top: calc(30px + env(safe-area-inset-top));
+  z-index: 1;
+  margin: calc(30px + env(safe-area-inset-top)) var(--pad) 0;
   align-items: flex-start;
   pointer-events: none;
 }
@@ -124,12 +127,13 @@ h1 em {
   margin-top: 11px;
   letter-spacing: .23em;
 }
-.mast span {
+.mast span:last-child {
   color: var(--gold);
   margin-left: 6px;
 }
 nav {
   pointer-events: auto;
+  white-space: nowrap;
   border-bottom: 1px solid var(--line);
   gap: 25px;
 }
@@ -142,7 +146,7 @@ nav button {
 nav button[aria-pressed=true]:after {
   content: '';
   position: absolute;
-  bottom: -1px;
+  bottom: 0;
   left: 0;
   right: 0;
   height: 1px;
@@ -427,8 +431,12 @@ dialog p {
     --pad: 19px;
   }
   header {
-    top: calc(17px + env(safe-area-inset-top));
+    margin-top: calc(17px + env(safe-area-inset-top));
     display: block;
+  }
+  h1,
+  .mast .small {
+    width: max-content;
   }
   h1 {
     font-size: clamp(24px,7.5vw,34px);
@@ -443,15 +451,16 @@ dialog p {
   }
   nav {
     margin-top: 10px;
-    width: max-content;
-    gap: 16px;
+    width: 100%;
+    gap: 10px;
+    overflow-x: auto;
   }
   nav button {
-    font-size: 12px;
+    font-size: clamp(12px,3.45vw,14px);
     padding: 0;
   }
   #tools {
-    top: calc(68px + env(safe-area-inset-top));
+    top: calc(12px + env(safe-area-inset-top));
   }
   #current {
     bottom: calc(144px + env(safe-area-inset-bottom));
@@ -778,6 +787,9 @@ main {
   :root {
     --pad: 14px;
   }
+  #tools {
+    top: calc(7px + env(safe-area-inset-top));
+  }
   #dealActions,
   #scope,
   #options {
@@ -828,7 +840,7 @@ main {
     --pad: max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
   }
   header {
-    top: calc(7px + env(safe-area-inset-top));
+    margin-top: calc(7px + env(safe-area-inset-top));
     display: flex;
     align-items: center;
   }
@@ -844,6 +856,8 @@ main {
   nav {
     margin: 0 74px 0 0;
     gap: 12px;
+    width: auto;
+    overflow-x: auto;
   }
   nav button {
     padding: 0;
