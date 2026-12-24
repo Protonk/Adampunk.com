@@ -145,6 +145,9 @@ export function draw(ctx, model, state) {
   const { w, h, ratio, rows, zoom, event, selected, whole, now, assignment } = state;
   const { points, lines, rim, full, written } = model, phone = state.phone;
   const focus = selected?.person;
+  // Watch carries the moving point and the run across the field, without
+  // promoting each passing word to a new label or a pulsing ring.
+  const featured = whole || state.watching ? null : event;
   const hit = [], labels = [];
   const [a, b, c] = rows;
   const dot = (v, r) => v[0] * r[0] + v[1] * r[1] + v[2] * r[2];
@@ -310,7 +313,7 @@ export function draw(ctx, model, state) {
       circle(...pos.slice(0, 2), 4, pale, .36);
       circle(...pos.slice(0, 2), 1.6, pale, 1);
     }
-    if (chosen || p.e === event && !whole) {
+    if (chosen || p.e === featured) {
       ctx.beginPath();
       path(core);
       ctx.lineWidth = 6;
@@ -341,7 +344,7 @@ export function draw(ctx, model, state) {
     }
   }
   for (const p of points) {
-    const [x, y, d] = p.q, active = event === p.e, chosen = focus && !muted(p);
+    const [x, y, d] = p.q, active = featured === p.e, chosen = focus && !muted(p);
     const light = amount(p) * (muted(p) ? .12 : full && p.e.round < 4 && !chosen ? .52 : 1);
     const r = (full && p.e.round < 4 ? .65 : 1.85) + d * .14;
     if (pending(p)) {
@@ -373,7 +376,7 @@ export function draw(ctx, model, state) {
       circle(x, y, 3, pale, .53);
       circle(x, y, 7, gold, .13);
     }
-    if (active && !whole) {
+    if (active) {
       const grad = ctx.createRadialGradient(x, y, 1, x, y, 32);
       grad.addColorStop(0, '#ffb544a0');
       grad.addColorStop(1, '#ffb54400');
@@ -399,11 +402,11 @@ export function draw(ctx, model, state) {
   // allowing the dense first two rounds to take every label.
   const sorted = points.filter((p) =>
     !muted(p) &&
-    (!full || p.e.round > 3 || p.e === event || p.e.person === focus || p.slot % 17 === 0)
+    (!full || p.e.round > 3 || p.e === featured || p.e.person === focus || p.slot % 17 === 0)
   )
     .sort((p, q) => priority(q) - priority(p));
   function priority(p) {
-    return (p.e === event && !whole ? 100 : 0) + (focus === p.e.person ? 30 : 0) + p.q[2] +
+    return (p.e === featured ? 100 : 0) + (focus === p.e.person ? 30 : 0) + p.q[2] +
       (!ahead(p) || p.e.round === model.changed ? 3 : 0) + (!p.e.correct ? .4 : 0) +
       (p.e.round === 20 ? 6 : 0);
   }
@@ -411,7 +414,7 @@ export function draw(ctx, model, state) {
   const intersects = (u, v) =>
     u[0] < v[2] + 6 && v[0] < u[2] + 6 && u[1] < v[3] + 4 && v[1] < u[3] + 4;
   for (const p of sorted) {
-    const [x, y, d] = p.q, active = p.e === event && !whole, chosen = p.e.person === focus;
+    const [x, y, d] = p.q, active = p.e === featured, chosen = p.e.person === focus;
     if (muted(p) || (!active && !chosen && ahead(p) && p.e.round !== model.changed)) continue;
     if (x < 0 || x > w || y < 0 || y > h) continue;
     if (!active && !chosen && labels.length >= (short ? 6 : phone ? 8 : 20)) break;
@@ -471,9 +474,9 @@ export function draw(ctx, model, state) {
       const theta = angles[circum.findIndex((n) => n >= angle * length)];
       const x = (left + right) / 2 + cos(theta) * u;
       const y = (top + floor) / 2 + sin(theta) * v;
-      const fs = e === event ? 18 : phone ? 12 : 16;
+      const fs = e === featured ? 18 : phone ? 12 : 16;
       ctx.font = 'italic ' + fs + 'px Georgia,serif';
-      ctx.fillStyle = e === event ? pale : ice;
+      ctx.fillStyle = e === featured ? pale : ice;
       ctx.globalAlpha = e.seat <= event.seat ? 1 : .62;
       ctx.save();
       ctx.translate(x, y);

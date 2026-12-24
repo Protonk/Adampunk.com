@@ -52,7 +52,10 @@ const title = 'The Unbabelable Eight';
             <button id="next" title="Next turn" aria-label="Next turn"><svg viewBox="0 0 24 24"><path d="M5 5 16 12 5 19zM19 5v14"/></svg></button>
           </div>
           <div class="rail"><input type="range" aria-label="Time" min="0" max="1" step="any" id="time" /><div id="rounds"></div></div>
-          <button id="speed">1×</button>
+          <div id="pace" role="group" aria-label="Playback speed">
+            <button id="watch" aria-pressed="false">Watch hoop</button>
+            <button id="readWords" aria-pressed="true">Read words</button>
+          </div>
         </div>
       </section>
       <section id="permutations" hidden></section>

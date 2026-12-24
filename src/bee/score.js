@@ -28,25 +28,43 @@ export function score(data) {
     const n = Math.max(1, Math.min(20, Math.floor(t))), r = rounds[n];
     return r[Math.min(r.length - 1, Math.floor((t - n) * r.length + 1e-7))];
   };
-  const cutTime = rounds[3].at(-1).time;
-  function advance({ time, dir, start, speed }, ms) {
-    const e = at(time);
-    const length = rounds[e.round].length;
-    // Bound the time spent on the two large preliminary rounds. Slow playback
-    // instead gives every single word time on screen.
-    const pace = e.cut
-      ? speed / (length * 2.6)
-      : speed === .25
-      ? 1 / (length * 2.3)
-      : speed / Math.min(25, length * 1.16);
-    time += ms * .001 * dir * pace;
-    if (e.round === 3 && !e.cut && time >= cutTime) time = cutTime;
-    if (e.round === 4 && time < 4) time = 4 - 1e-8;
-    // The first frame after a pause has zero elapsed time. Only the end in
-    // the direction of travel can stop the clock.
-    if (dir > 0 && time >= 21) return { time: 21, dir: 0 };
-    if (dir < 0 && time <= start) return { time: start, dir: 0 };
-    return { time, dir };
+  // One clock drives the hoop, a single child's trail and the written test.
+  // Elapsed time belongs to the current turn. Entering Read midway leaves
+  // the cursor where it is and gives the reader the full interval, even in reverse.
+  function advance({ time, dir, start, mode, selected, clock }, ms) {
+    if (!dir) return { time, dir, selected, clock };
+    const read = selected || mode === 'read';
+    const trail = selected?.person.turns;
+    let e = selected ?? at(time);
+    let { from, elapsed } = clock?.dir === dir ? clock : { from: time, elapsed: 0 };
+    elapsed += ms;
+    while (true) {
+      const duration = e.cut ? 2600 : read ? 2300 : Math.min(1160, 25000 / rounds[e.round].length);
+      if (elapsed < duration) {
+        const end = events[e.index + 1]?.time ?? 21;
+        const to = dir === 1 ? end : e.time;
+        // at() assigns the exact upper boundary to the following turn.
+        const position = Math.min(end - 1e-7, from + (to - from) * elapsed / duration);
+        return {
+          time: trail ? e.time : position,
+          dir,
+          selected: trail ? e : null,
+          clock: { dir, from, elapsed },
+        };
+      }
+      elapsed -= duration;
+      const next = trail ? trail[trail.indexOf(e) + dir] : events[e.index + dir];
+      if (!next || next.round < start) {
+        return {
+          time: trail ? e.time : dir === 1 ? 21 : start,
+          dir: 0,
+          selected: trail ? e : null,
+          clock: null,
+        };
+      }
+      from = dir === 1 ? next.time : e.time;
+      e = next;
+    }
   }
   return { people, rounds, events, at, advance };
 }

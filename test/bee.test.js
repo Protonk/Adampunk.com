@@ -146,11 +146,11 @@ test('resuming from either endpoint runs inward, even with a zero-time first fra
   for (const start of [1, 9]) {
     for (const dir of [1, -1]) {
       const origin = dir === 1 ? start : 21, end = dir === 1 ? 21 : start;
-      const state = { time: origin, start, dir, speed: 4 };
+      const state = { time: origin, start, dir, mode: 'watch' };
       Object.assign(state, book.advance(state, 0));
       assert.equal(state.dir, dir);
       let crossedCut = false;
-      for (let i = 0; state.dir && i < 2000; i++) {
+      for (let i = 0; state.dir && i < 4500; i++) {
         Object.assign(state, book.advance(state, 80));
         if (book.at(state.time).cut) crossedCut = true;
       }
@@ -158,5 +158,84 @@ test('resuming from either endpoint runs inward, even with a zero-time first fra
       assert.equal(state.dir, 0);
       assert.equal(crossedCut, start === 1);
     }
+  }
+});
+
+function tick(state, ms) {
+  Object.assign(state, book.advance(state, ms));
+  return book.at(state.time);
+}
+
+test('Read words holds every turn for 2.3 seconds and the cut for 2.6, either way', () => {
+  for (const start of [1, 9]) {
+    for (const dir of [1, -1]) {
+      const state = { mode: 'read', start, dir, time: dir === 1 ? start : 21 };
+      const turns = book.events.filter((e) => e.round >= start);
+      if (dir < 0) turns.reverse();
+      for (const e of turns) {
+        assert.equal(tick(state, 0).index, e.index);
+        assert.equal(tick(state, e.cut ? 2599 : 2299).index, e.index);
+        assert.equal(state.dir, dir);
+        tick(state, 1);
+      }
+      assert.equal(state.dir, 0);
+      assert.equal(state.time, dir === 1 ? 21 : start);
+    }
+  }
+});
+
+test('Watch hoop keeps the early round budget, cutoff and final rhythm', () => {
+  const state = { mode: 'watch', start: 1, dir: 1, time: 1 };
+  for (const round of [1, 2]) {
+    assert.equal(tick(state, 24999), book.rounds[round].at(-1));
+    assert.equal(tick(state, 2), book.rounds[round + 1][0]);
+    state.time = round + 1;
+    state.clock = null;
+  }
+  assert.equal(tick(state, 24951), book.rounds[3][517]);
+  assert.ok(tick(state, 1).cut);
+  assert.ok(tick(state, 2599).cut);
+  assert.equal(tick(state, 1), book.rounds[4][0]);
+  state.time = 20;
+  state.clock = null;
+  assert.equal(tick(state, 1159), book.rounds[20][0]);
+  assert.equal(tick(state, 1), book.rounds[20][1]);
+});
+
+test('switching mid-word, pausing and resuming preserves the word and direction', () => {
+  for (const dir of [1, -1]) {
+    const e = book.rounds[3][438];
+    const state = { mode: 'watch', start: 1, dir, time: e.time + .5 / 519 };
+    assert.equal(tick(state, 8), e);
+    const caught = state.time;
+    state.mode = 'read';
+    state.clock = null;
+    assert.equal(tick(state, 0), e);
+    assert.equal(state.time, caught);
+    assert.equal(tick(state, 800), e);
+    state.dir = 0;
+    const paused = state.time;
+    assert.equal(tick(state, 5000), e);
+    assert.equal(state.time, paused);
+    state.dir = dir;
+    assert.equal(tick(state, 1499), e);
+    assert.equal(tick(state, 1), book.events[e.index + dir]);
+  }
+});
+
+test('a trail reads only that speller’s turns even with Watch hoop selected', () => {
+  for (const dir of [1, -1]) {
+    const trail = [...book.people.get(65).turns];
+    if (dir < 0) trail.reverse();
+    const state = { mode: 'watch', start: 1, dir, time: trail[0].time, selected: trail[0] };
+    for (const e of trail) {
+      assert.equal(tick(state, 2299), e);
+      assert.equal(state.selected, e);
+      assert.equal(state.dir, dir);
+      tick(state, 1);
+    }
+    assert.equal(state.mode, 'watch');
+    assert.equal(state.dir, 0);
+    assert.equal(state.selected, trail.at(-1));
   }
 });

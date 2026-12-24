@@ -17,7 +17,8 @@ const state = {
   time: 14.16,
   start: 9,
   dir: still.matches ? 0 : 1,
-  speed: 1,
+  mode: 'read',
+  clock: null,
   zoom: 1,
   selected: null,
   whole: false,
@@ -26,6 +27,12 @@ const state = {
 };
 let deals, exploring = false, model, book, scene, frame = 0, then, prev = '', sized = false;
 let slipReady = false;
+let preferredMode;
+function setScope(start) {
+  state.start = start;
+  state.mode = preferredMode ?? (start === 1 ? 'watch' : 'read');
+  state.clock = null;
+}
 function resize() {
   if ($('hoop').hidden) return;
   const w = canvas.clientWidth,
@@ -38,6 +45,7 @@ function resize() {
   Object.assign(state, { phone, topInset: inset('top'), bottomInset: inset('bottom') });
   Object.assign(state, { w, h, ratio });
   sized = true;
+  prev = '';
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
   request();
@@ -80,20 +88,7 @@ function animate(ms) {
   then = ms;
   if (state.dir) {
     state.now += dt;
-    if (state.selected) {
-      state.followElapsed += dt * state.speed;
-      if (state.followElapsed >= 1400) {
-        state.followElapsed = 0;
-        const list = state.selected.person.turns;
-        const e = list[list.indexOf(state.selected) + state.dir];
-        if (e) follow(e);
-        else state.dir = 0;
-      }
-    } else {
-      const next = book.advance(state, dt);
-      state.time = next.time;
-      state.dir = next.dir;
-    }
+    Object.assign(state, book.advance(state, dt));
     if (!still.matches) {
       // Turn about the lantern's own axis, keeping the two open ends in view.
       const a = dt * .000105 * state.dir;
@@ -102,6 +97,7 @@ function animate(ms) {
     }
   }
   state.event = book.at(state.time);
+  state.watching = state.mode === 'watch' && state.dir !== 0 && !state.selected;
   scene = draw(ctx, model, state);
   readout();
   if (state.dir) request();
@@ -116,36 +112,29 @@ function restore() {
     rebuild();
   }
 }
-function follow(e) {
-  if (e.round < state.start) {
-    state.start = 1;
-    rebuild();
-  }
-  state.time = e.time;
-  state.selected = e;
-}
 function play(dir) {
-  if (dir) restore();
-  state.dir = dir;
-  if (dir && state.selected) {
-    state.whole = false;
-    state.followElapsed = 0;
-    const list = state.selected.person.turns;
-    if (dir > 0 && state.selected === list.at(-1)) follow(list[0]);
-    else if (dir < 0 && state.selected === list[0]) follow(list.at(-1));
-    request();
-    return;
-  }
   if (dir) {
+    restore();
     state.whole = false;
-    if (dir > 0 && state.time >= 21) state.time = state.start;
-    if (dir < 0 && state.time <= state.start) state.time = 21;
+    if (state.selected) {
+      const list = state.selected.person.turns;
+      if (!state.clock && state.selected === (dir > 0 ? list.at(-1) : list[0])) {
+        state.selected = dir > 0 ? list[0] : list.at(-1);
+        state.time = state.selected.time;
+      }
+    } else if (!state.clock) {
+      if (dir > 0 && state.time >= 21) state.time = state.start;
+      if (dir < 0 && state.time <= state.start) state.time = 21;
+    }
   }
+  state.dir = dir;
+  then = null;
   request();
 }
 function seek(t) {
   play(0);
   state.whole = false;
+  state.clock = null;
   state.time = clamp(t, state.start, 21);
   if (state.assignment.size && book.at(state.time).round !== model.changed) restore();
   if (state.selected) {
@@ -162,26 +151,54 @@ function focus(e) {
   }
   seek(e.time);
   state.selected = e.person && !state.assignment.size ? e : null;
-  state.followElapsed = 0;
   request();
 }
 function readout() {
   const e = state.event, card = state.assignment.get(e) ?? e;
-  const { dir, whole, start, time, selected } = state;
+  const { dir, whole, start, time, selected, watching } = state;
+  const mode = selected ? 'read' : state.mode;
+  const overview = watching && !e.cut;
   const pct = (time - start) / (21 - start);
   $('time').value = time;
   $('time').style.setProperty('--pct', pct * 100 + '%');
-  const key = [e.index, dir, whole, selected?.index, start, state.assignment.size].join('/');
+  // In Watch, only a new round or the cut should change the readout.
+  const key = [overview ? 'r' + e.round : e.index, mode, dir, whole, selected?.index,
+    start, state.assignment.size].join('/');
   if (key === prev) return;
   prev = key;
   $('playShape').setAttribute('d', dir ? 'M9 6v12M15 6v12' : 'M8 5 19 12 8 19z');
   $('play').title = dir ? 'Pause' : 'Play';
   $('play').setAttribute('aria-label', $('play').title);
   pressed('back', dir < 0);
+  pressed('watch', mode === 'watch');
+  pressed('readWords', mode === 'read');
   pressed('still', whole);
   pressed('shuffle', state.assignment.size > 0);
-  for (const o of $('rounds').children) {
-    o.setAttribute('aria-pressed', String(+o.textContent === e.round));
+  // Leave room for the current round between the other tick labels.
+  const ticks = $('rounds').children;
+  const width = $('time').clientWidth;
+  const stride = Math.max(1, Math.ceil(ticks.length * (state.phone ? 18 : 26) / width));
+  for (const tick of ticks) {
+    const r = Number(tick.textContent);
+    tick.hidden = r !== e.round && ((r - start) % stride !== 0 || Math.abs(r - e.round) < stride);
+    tick.setAttribute('aria-pressed', String(r === e.round));
+  }
+  $('again').hidden = !state.assignment.size;
+  $('shuffle').querySelector('span').textContent = state.assignment.size ? 'Restore' : 'Redeal';
+  $('shuffle').disabled = !e.person && !state.assignment.size;
+  $('word').hidden = overview;
+  $('current').classList.toggle('following', Boolean(selected));
+  $('trail').replaceChildren();
+  if (overview) {
+    const count = book.rounds[e.round].length - (e.round === 3 ? 1 : 0);
+    const summary = e.prompt ? 'Written · ' + count + ' items' : 'Round ' + e.round + ' · ' + count + ' spellers';
+    $('time').setAttribute('aria-valuetext', summary);
+    $('place').textContent = summary;
+    $('word').removeAttribute('title');
+    for (const id of ['word', 'attempt', 'who', 'run', 'beads']) $(id).replaceChildren();
+    $('streak').hidden = true;
+    $('guide').textContent = 'Pause to read · Tap a word';
+    return;
   }
   $('time').setAttribute('aria-valuetext', 'Round ' + e.round + ' · ' + card.word);
   $('place').textContent = whole
@@ -195,8 +212,8 @@ function readout() {
   const label = whole ? (start === 9 ? '129 words' : '1,390 turns') : card.word;
   $('word').textContent = label;
   $('word').style.setProperty('--letters', Math.max(8, label.length));
-  $('word').title = whole ? label : card.forms ?? card.word;
-  $('current').classList.toggle('following', Boolean(selected));
+  if (!dir && !whole && card.forms && card.forms !== label) $('word').title = card.forms;
+  else $('word').removeAttribute('title');
   $('word').disabled = whole || !e.person;
   const cut = e.person?.outcome === 'cut' && e.round === 3;
   const unusual = e.correct && e.given !== e.word;
@@ -223,7 +240,6 @@ function readout() {
     : e.person
     ? (selected ? '×  ' : '') + e.person.name + '  ·  ' + e.number
     : '';
-  $('trail').replaceChildren();
   $('guide').textContent = state.assignment.size
     ? 'Original seats · New words'
     : selected
@@ -241,14 +257,13 @@ function readout() {
   }
   const marker = $('trail').querySelector('[aria-pressed=true]');
   if (marker) $('trail').scrollLeft = marker.offsetLeft - $('trail').clientWidth / 2;
-  $('streak').hidden = !!selected || whole || !!state.assignment.size || !e.person;
+  // Let the last unbroken line arrive in gold before giving its length.
+  $('streak').hidden = !!selected || whole || !!state.assignment.size || !e.person ||
+    (dir !== 0 && e.index > model.lastMiss);
   $('streak').classList.toggle('compact', e.person?.name.length > 16);
   $('run').textContent = e.run ? e.run + ' in a row' : 'Miss';
   $('beads').replaceChildren(...Array.from({ length: Math.min(e.run, 60) }, () => create('i', '')));
   $('streak').classList.toggle('long', e.run >= 15);
-  $('again').hidden = !state.assignment.size;
-  $('shuffle').querySelector('span').textContent = state.assignment.size ? 'Restore' : 'Redeal';
-  $('shuffle').disabled = !e.person && !state.assignment.size;
 }
 function step(n) {
   if (exploring) {
@@ -266,15 +281,18 @@ function step(n) {
     seek(e.time);
   }
 }
+function releaseSpeller() {
+  state.selected = null;
+  state.clock = null;
+  request();
+}
 function select(e) {
   if (state.assignment.size && e.round === model.changed) {
     seek(e.time);
     return;
   }
-  if (state.selected === e) {
-    state.selected = null;
-    request();
-  } else focus(e);
+  if (state.selected === e) releaseSpeller();
+  else focus(e);
 }
 function search() {
   const plain = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -332,13 +350,21 @@ $('time').oninput = (e) => seek(+e.target.value);
 $('play').onclick = () => play(state.dir ? 0 : 1);
 $('back').onclick = () => play(state.dir < 0 ? 0 : -1);
 $('next').onclick = () => step(1);
-$('speed').onclick = () => {
-  state.speed = ({ 1: 2, 2: 4, 4: .25, .25: .5, .5: 1 })[state.speed];
-  $('speed').textContent = state.speed === .25 ? 'Slow' : state.speed + '×';
-};
+function chooseMode(mode) {
+  preferredMode = mode;
+  if (mode === 'watch' && state.selected) releaseSpeller();
+  if (state.mode === mode) return;
+  state.mode = mode;
+  if (!state.selected && !state.event?.cut) state.clock = null;
+  then = null;
+  request();
+}
+$('watch').onclick = () => chooseMode('watch');
+$('readWords').onclick = () => chooseMode('read');
 $('still').onclick = () => {
   restore();
   play(0);
+  state.clock = null;
   state.whole = !state.whole;
   state.selected = null;
   request();
@@ -347,8 +373,8 @@ for (const [id, start] of [['whole', 1], ['finals', 9]]) {
   $(id).onclick = () => {
     state.assignment.clear();
     state.selected = null;
-    if (!state.whole) state.time = start;
-    state.start = start;
+    if (!state.whole) state.time = state.dir < 0 ? 21 : start;
+    setScope(start);
     state.time = Math.max(start, state.time);
     rebuild();
     reset();
@@ -358,6 +384,7 @@ $('shuffle').onclick = () => {
   play(0);
   state.whole = false;
   state.selected = null;
+  state.clock = null;
   if (state.assignment.size) state.assignment.clear();
   else {
     const names = book.rounds[state.event.round].filter((e) => e.person);
@@ -379,6 +406,7 @@ $('again').onclick = () => {
 function showDeals(value) {
   play(0);
   state.selected = null;
+  state.clock = null;
   exploring = value;
   canvas.style.mixBlendMode = value ? 'screen' : 'normal';
   pressed('deals', value);
@@ -394,7 +422,7 @@ function showDeals(value) {
   if (value) {
     deals ??= fan(canvas, book, (order) => {
       navigate('');
-      state.start = 9;
+      setScope(9);
       state.assignment.clear();
       const original = book.rounds[20];
       order.forEach((w, i) => {
@@ -492,10 +520,7 @@ canvas.onpointerup = (e) => {
   const point = label ?? (near?.dist < 15 ? near : null);
   if (point) select(point.e);
   else if (performance.now() - lastTap < 330) reset();
-  else {
-    state.selected = null;
-    request();
-  }
+  else if (state.selected) releaseSpeller();
   lastTap = performance.now();
 };
 canvas.onwheel = (e) => {
