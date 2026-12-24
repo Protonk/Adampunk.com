@@ -1,0 +1,75 @@
+---
+import '../bee/bee.css';
+const title = 'The Unbabelable Eight';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <link rel="canonical" href={new URL('/bee/',Astro.site)} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#071018" />
+  <meta name="description" content="The 2019 Scripps National Spelling Bee in motion. Follow 565 spellers through 1,390 turns and turn the final eight words through every possible assignment." />
+</head>
+<body>
+  <main>
+    <canvas id="lantern" tabindex="0" aria-label="Drag to turn. Pinch or scroll to zoom. Double tap to reset. Tap a word to follow its speller."></canvas>
+    <header>
+      <div class="mast">
+        <h1>The Unbabelable <em>Eight</em></h1>
+        <div class="small">Scripps National Spelling Bee <span>2019</span></div>
+      </div>
+      <nav aria-label="View">
+        <button id="history" aria-pressed="true">Performance</button>
+        <button id="deals" aria-pressed="false">40,320 deals</button>
+      </nav>
+    </header>
+    <div id="tools">
+      <button id="find" title="Find a word or speller" aria-label="Find a word or speller"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button>
+      <button id="home" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 1.6 7"/></svg></button>
+    </div>
+    <section id="current" aria-label="Current turn">
+      <div class="small" id="place"></div>
+      <button id="word"></button>
+      <div id="attempt"></div>
+      <button id="who"></button>
+      <div id="trail"></div>
+    </section>
+    <div id="streak"><span class="small" id="run"></span><div id="beads"></div></div>
+    <section id="controls" aria-label="Performance controls">
+      <div class="bar">
+        <div id="scope"><button id="whole" aria-pressed="false">All 565</button><button id="finals" aria-pressed="true">Final 16</button></div>
+        <div id="options"><button id="again" hidden>Shift</button><button id="still">All at once</button><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-2 2-2 4-2h3m-3-3 3 3-3 3"/></svg><span>Redeal</span></button></div>
+      </div>
+      <div class="transport">
+        <div class="buttons">
+          <button id="back" title="Play backwards" aria-label="Play backwards"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button>
+          <button id="play" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playShape" d="M9 6v12M15 6v12"/></svg></button>
+          <button id="next" title="Next turn" aria-label="Next turn"><svg viewBox="0 0 24 24"><path d="M5 5 16 12 5 19zM19 5v14"/></svg></button>
+        </div>
+        <div class="rail"><input type="range" aria-label="Time" min="0" max="1" step="any" id="time" /><div id="rounds"></div></div>
+        <button id="speed">1×</button>
+      </div>
+    </section>
+    <section id="permutations" hidden></section>
+    <footer><a href="/swirl/">Swirl</a><span id="guide">Drag to turn · Tap a word</span><button id="credit">Sources</button></footer>
+    <dialog id="drawer">
+      <div class="head"><input id="search" type="search" placeholder="Word, name or number" aria-label="Word, name or number" /><button aria-label="Close" class="close">×</button></div>
+      <div id="matches"></div>
+    </dialog>
+    <dialog id="sources"><button class="close" aria-label="Close">×</button>
+      <h2>May 27–31, 2019</h2>
+      <a href="https://www.thesesquipedalian.com/index.php/download_file/view_inline/109">Scripps · Round sheets ↗</a>
+      <a href="https://cdn.spellingbee.com/bee/summary_results_for_the_prelims.pdf?1510753=">Scripps · Preliminaries ↗</a>
+      <a href="https://www.theguardian.com/sport/live/2019/may/30/spelling-bee-live-tv-espn">Bryan Armen Graham · The Guardian ↗</a>
+      <a href="/bee/record.json">Turn record · JSON ↗</a>
+      <p>26 shared questions · Individual written results unavailable.</p>
+      <p>Round 3 · 369 correct, 50 advanced on points.</p>
+      <p>The eight fans group deals by the first word. Time follows printed order. A redeal keeps the original seats and leaves changed outcomes open.</p>
+    </dialog>
+  </main>
+  <script>import '../bee/index.js';</script>
+</body>
+</html>
