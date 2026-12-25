@@ -174,7 +174,8 @@ function readout() {
   pressed('watch', mode === 'watch');
   pressed('readWords', mode === 'read');
   pressed('still', whole);
-  pressed('shuffle', state.assignment.size > 0);
+  $('still').hidden = state.assignment.size > 0;
+  $('restore').hidden = !state.assignment.size;
   // Leave room for the current round between the other tick labels.
   const ticks = $('rounds').children;
   const width = $('time').clientWidth;
@@ -184,9 +185,6 @@ function readout() {
     tick.hidden = r !== e.round && ((r - start) % stride !== 0 || Math.abs(r - e.round) < stride);
     tick.setAttribute('aria-pressed', String(r === e.round));
   }
-  $('again').hidden = !state.assignment.size;
-  $('shuffle').querySelector('span').textContent = state.assignment.size ? 'Restore' : 'Redeal';
-  $('shuffle').disabled = !e.person && !state.assignment.size;
   $('word').hidden = overview;
   $('current').classList.toggle('following', Boolean(selected));
   $('trail').replaceChildren();
@@ -363,7 +361,6 @@ function chooseMode(mode) {
 $('watch').onclick = () => chooseMode('watch');
 $('readWords').onclick = () => chooseMode('read');
 $('still').onclick = () => {
-  restore();
   play(0);
   state.clock = null;
   state.whole = !state.whole;
@@ -381,29 +378,7 @@ for (const [id, start] of [['whole', 1], ['finals', 9]]) {
     reset();
   };
 }
-$('shuffle').onclick = () => {
-  play(0);
-  state.whole = false;
-  state.selected = null;
-  state.clock = null;
-  if (state.assignment.size) state.assignment.clear();
-  else {
-    const names = book.rounds[state.event.round].filter((e) => e.person);
-    const offset = 1 + Math.floor(Math.random() * (names.length - 1));
-    names.forEach((e, i) => state.assignment.set(e, names[(i + offset) % names.length]));
-  }
-  rebuild();
-};
-$('again').onclick = () => {
-  const group = book.rounds[model.changed].filter((e) => e.person);
-  const seq = group.map((e) => state.assignment.get(e) ?? e);
-  state.assignment.clear();
-  group.forEach((e, i) => {
-    const word = seq[(i + 1) % seq.length];
-    if (e !== word) state.assignment.set(e, word);
-  });
-  rebuild();
-};
+$('restore').onclick = restore;
 function showDeals(value) {
   play(0);
   state.selected = null;
@@ -438,8 +413,7 @@ function showDeals(value) {
     rebuild();
   }
 }
-// The drawings keep their own cursor. A trip to the letters should
-// neither advance the clock nor undo a redeal on the hoop.
+// Switching drawings preserves the clock and any deal brought back from Round 20.
 function showView() {
   if (!book) return;
   const letters = location.hash === '#slip', fanOpen = location.hash === '#deals';

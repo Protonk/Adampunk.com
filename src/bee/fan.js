@@ -101,7 +101,7 @@ export function fan(canvas, book, onReturn) {
     <div id="dealControls">
       <div class="bar">
         <div><b id="dealNo"></b> <span id="of"></span></div>
-        <div id="dealActions"><button id="unpin">Clear pins</button><button id="random">Redeal</button><button id="original">Original</button></div>
+        <div id="dealActions"><button id="unpin">Clear pins</button><button id="random" aria-label="Random deal">Random</button><button id="original">Original</button></div>
       </div>
       <div class="transport">
         <button id="prevDeal" aria-label="Previous deal">‹</button>

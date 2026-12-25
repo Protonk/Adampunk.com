@@ -3,7 +3,7 @@ const clamp = (x, a, b) => max(a, min(b, x));
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
 export function register(book) {
-  // Use the same printed turns and accepted variants as the hoop, before any redeal.
+  // Keep the recorded spellings even when the hoop shows a different final deal.
   const turns = book.rounds.slice(9).flat().map((event) => ({
     round: event.round,
     name: event.person.name,
