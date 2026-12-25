@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  --ground: #060d15;
   --ink: #edf1ed;
   --gold: #ffda92;
   --mute: #99b0bd;
@@ -47,8 +48,17 @@ input:focus-visible {
   outline: 1px solid var(--gold);
   outline-offset: 2px;
 }
-button:hover,
-a:hover,
+@media (hover:hover) {
+  button:enabled:hover, a:hover { color: white }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
 button[aria-pressed=true] {
   color: var(--gold);
 }
@@ -59,7 +69,11 @@ main {
   overflow: hidden;
   overscroll-behavior: none;
 }
+body {
+  overflow-y: auto;
+}
 main {
+  min-height: 454px;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -145,7 +159,7 @@ nav button {
 nav button[aria-pressed=true]:after {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -1px;
   left: 0;
   right: 0;
   height: 1px;
@@ -175,6 +189,9 @@ svg {
   stroke-linejoin: round;
 }
 #current {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   position: absolute;
   left: var(--pad);
   bottom: calc(25% + 42px);
@@ -194,6 +211,8 @@ svg {
 #word {
   display: block;
   font: italic 34px/1.15 Georgia,serif;
+  font-size: min(clamp(34px,4.3vw,78px),calc(60vw / var(--letters,9)));
+  white-space: nowrap;
   letter-spacing: -.035em;
   margin: 6px 0;
 }
@@ -204,19 +223,30 @@ svg {
 #who {
   font-size: 16px;
 }
-#who:not(:empty):after {
-  content: ' ↗';
+#who:enabled:not(:empty):after {
+  content: ' ＋';
   color: var(--mute);
   font-size: 12px;
 }
+/* Keep the name in place when the trail opens above it. */
 #trail {
-  max-width: 31vw;
+  position: relative;
+  order: -1;
+  pointer-events: auto;
+  max-width: 32vw;
   display: flex;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
   gap: 2px;
-  margin-top: 6px;
+  margin-bottom: 6px;
+  -webkit-mask-image: linear-gradient(90deg,var(--left,black),black 15px,black calc(100% - 15px),var(--right,black));
+  mask-image: linear-gradient(90deg,var(--left,black),black 15px,black calc(100% - 15px),var(--right,black));
 }
+#trail:empty { display:none }
+#trail.moreLeft { --left:transparent }
+#trail.moreRight { --right:transparent }
 #trail button {
+  flex: none;
   padding: 0 5px;
   min-width: 26px;
   min-height: 28px;
@@ -275,9 +305,7 @@ svg {
 .buttons svg {
   width: 18px;
 }
-.buttons button[aria-pressed=true],
-#tools button:hover,
-.buttons button:hover {
+.buttons button[aria-pressed=true] {
   color: var(--gold);
 }
 #play {
@@ -319,7 +347,7 @@ svg {
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  background: linear-gradient(90deg,var(--gold) var(--pct,0%),#455660 var(--pct,0%)) center/100% 2px
+  background: linear-gradient(90deg,var(--gold) var(--pct,0%),#455660 var(--pct,0%)) center/calc(100% - 14px) 2px
     no-repeat;
 }
 #time::-webkit-slider-thumb {
@@ -332,9 +360,16 @@ svg {
   border-radius: 50%;
   box-shadow: 0 0 8px #ffc46788;
 }
-#rounds button {
+#rounds {
   position: absolute;
-  top: 28px;
+  inset: 0 7px;
+  pointer-events: none;
+}
+#rounds button {
+  pointer-events: auto;
+  position: absolute;
+  top: 34px;
+  min-height: 28px;
   transform: translateX(-50%);
   color: var(--mute);
   min-width: 26px;
@@ -357,9 +392,17 @@ footer {
   font-size: 11px;
   color: #8599a6;
   letter-spacing: .045em;
+  gap: 8px;
 }
+footer a,
 footer button {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   min-height: 26px;
+}
+#guide {
+  text-align: center;
 }
 dialog {
   border: 1px solid var(--line);
@@ -402,7 +445,14 @@ dialog p {
   font-size: 16px;
   padding: 10px 0;
 }
+#drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+#matchCount { margin: 9px 0 0 }
+#matches small { display: block; font: 13px -apple-system,sans-serif; color: var(--mute) }
 #matches {
+  min-height: 0;
   max-height: 59dvh;
   overflow: auto;
   margin-top: 12px;
@@ -452,10 +502,12 @@ dialog p {
     margin-top: 10px;
     width: 100%;
     gap: 10px;
-    overflow-x: auto;
   }
   nav button {
-    font-size: clamp(12px,3.45vw,14px);
+    text-wrap: balance;
+    white-space: normal;
+    line-height: 1.23;
+    font-size: clamp(11.5px,3.22vw,13px);
     padding: 0;
   }
   #tools {
@@ -466,17 +518,15 @@ dialog p {
     max-width: 90vw;
   }
   #word {
+    font-size: min(clamp(25px,8.6vw,41px),calc(150vw / var(--letters,9)));
     margin: 2px 0;
   }
   #who {
-    font-size: 14px;
+    font-size: clamp(12px,3.55vw,14px);
     min-height: 26px;
   }
   #trail {
-    max-width: 88vw;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0;
+    max-width: calc(100vw - 2 * var(--pad));
   }
   #trail button {
     min-width: 27px;
@@ -485,13 +535,13 @@ dialog p {
     font-size: 16px;
   }
   #streak {
-    bottom: calc(146px + env(safe-area-inset-bottom));
-    max-width: 37vw;
+    bottom: calc(149px + env(safe-area-inset-bottom));
+    max-width: 31vw;
   }
   #beads {
     gap: 2px;
     flex-wrap: wrap;
-    max-width: 126px;
+    max-width: 140px;
     margin-left: auto;
   }
   #beads i {
@@ -506,7 +556,7 @@ dialog p {
   }
   #rounds button {
     font-size: 10px;
-    min-width: 15px;
+    min-width: 24px;
   }
 
   .transport {
@@ -515,7 +565,7 @@ dialog p {
   .buttons {
     gap: 0;
   }
-  .buttons button,
+  .buttons button { width:29px }
   #tools button {
     width: 32px;
   }
@@ -612,7 +662,8 @@ dialog p {
 }
 #prevDeal,
 #nextDeal {
-  font: 26px Georgia;
+  font: 26px/1 -apple-system,sans-serif;
+  padding-bottom: 3px;
   width: 28px;
 }
 #dealActions {
@@ -621,14 +672,14 @@ dialog p {
 }
 #restore,
 #dealNo,
-#original,
 #showDeal {
   color: var(--gold);
 }
 #showDeal {
   white-space: nowrap;
 }
-#dealActions button:disabled {
+.buttons button:disabled,
+#dealControls button:disabled {
   opacity: .4;
   cursor: default;
 }
@@ -663,7 +714,7 @@ dialog p {
     height: 34px;
   }
   #dealActions {
-    gap: 12px;
+    gap: 11px;
   }
   #dealControls .bar {
     font-size: 12px;
@@ -689,10 +740,6 @@ dialog p {
   border-radius: 50%;
   box-shadow: 0 0 8px #ffc46788;
 }
-#word {
-  font-size: min(clamp(34px,4.3vw,78px),calc(60vw / var(--letters,9)));
-  white-space: nowrap;
-}
 #attempt.open {
   color: #bdb5ff;
   font: 13px -apple-system,sans-serif;
@@ -705,7 +752,7 @@ dialog p {
   color: var(--gold);
 }
 #current.following #who:after {
-  display: none;
+  content: ' −';
 }
 #streak.long #beads {
   margin-top: 4px;
@@ -714,38 +761,34 @@ dialog p {
   height: 7px;
   border-radius: 1px;
 }
-main:not(.ready) button {
-  pointer-events: none;
+main:not(.ready) > section,
+main:not(.ready) nav {
+  visibility: hidden;
 }
-@media (max-width:740px) {
-  #word {
-    font-size: min(clamp(25px,8.6vw,41px),calc(150vw / var(--letters,9)));
-  }
-  #current.following {
-    bottom: calc(136px + env(safe-area-inset-bottom));
-  }
-
-  #streak.long #beads {
-    margin-top: 0;
-  }
-  #beads {
-    max-width: 140px;
-  }
+main.ready #loadStatus {
+  display: none;
+}
+#loadStatus {
+  position: absolute;
+  inset: 30% var(--pad) 10%;
+  text-align: center;
+  color: var(--mute);
+}
+#loadMessage {
+  font: italic 24px/1.3 Georgia,serif;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+#loadStatus button,
+#loadStatus a {
+  display: block;
+  margin: 0 auto;
+  padding: 12px;
+  color: var(--gold);
 }
 main {
   --safe-top: env(safe-area-inset-top,0px);
   --safe-bottom: env(safe-area-inset-bottom,0px);
-}
-#trail {
-  position: relative;
-  pointer-events: auto;
-}
-#pairings > div:first-child span {
-  color: var(--gold);
-}
-#rounds button {
-  top: 34px;
-  min-height: 28px;
 }
 #who:empty {
   display: none;
@@ -759,26 +802,6 @@ main {
   max-width: 100%;
 }
 
-@media (max-width:740px) {
-  #streak.compact {
-    bottom: calc(214px + env(safe-area-inset-bottom));
-  }
-  #streak.long {
-    max-width: 31vw;
-  }
-  #streak.long #beads {
-    max-width: 29vw;
-  }
-  #streak.long #beads i {
-    height: 4px;
-  }
-  #who {
-    font-size: clamp(12px,3.55vw,14px);
-  }
-  #streak:has(#beads:empty) {
-    display: none;
-  }
-}
 @media (max-width:360px) {
   :root {
     --pad: 14px;
@@ -830,7 +853,7 @@ main {
     margin: 6px 0;
   }
 }
-@media (max-height:539px) {
+@media (max-height:539px) and (min-width:540px) {
   :root {
     --pad: max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
   }
@@ -840,7 +863,8 @@ main {
     align-items: center;
   }
   h1 {
-    font-size: clamp(17px,3.25vw,26px);
+    font-size: clamp(16px,3vw,26px);
+    white-space: nowrap;
   }
   .mast .small,
   footer #guide,
@@ -849,15 +873,17 @@ main {
     display: none;
   }
   nav {
-    margin: 0 74px 0 0;
+    margin: 0 68px 0 10px;
     gap: 12px;
     width: auto;
-    overflow-x: auto;
   }
   nav button {
     padding: 0;
-    font-size: 11px;
+    text-wrap: balance;
+    white-space: normal;
+    font-size: clamp(10px,1.8vw,12px);
   }
+  main { min-height:calc(256px + var(--safe-bottom) + var(--safe-top)) }
   #tools {
     top: calc(6px + env(safe-area-inset-top));
     right: var(--pad);
@@ -867,7 +893,7 @@ main {
   }
   #controls,
   #dealControls {
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    bottom: calc(27px + env(safe-area-inset-bottom));
   }
   #controls .bar,
   #dealControls .bar {
@@ -906,7 +932,7 @@ main {
   }
   #current,
   #current.following {
-    bottom: calc(88px + env(safe-area-inset-bottom));
+    bottom: calc(99px + env(safe-area-inset-bottom));
     max-width: 38vw;
   }
   #word {
@@ -919,18 +945,15 @@ main {
     min-height: 0;
   }
   #trail {
-    max-width: 34vw;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    max-width: 36vw;
   }
   #trail button {
     font-size: 11px;
     min-width: 24px;
     min-height: 22px;
   }
-  #streak,
-  #streak.compact {
-    bottom: calc(87px + env(safe-area-inset-bottom));
+  #streak {
+    bottom: calc(99px + env(safe-area-inset-bottom));
   }
   .small,
   #run {
@@ -938,10 +961,7 @@ main {
   }
   footer {
     bottom: env(safe-area-inset-bottom);
-    font-size: 9px;
-  }
-  footer button {
-    min-height: 14px;
+    font-size: 11px;
   }
   .deal-list {
     top: calc(49px + env(safe-area-inset-top));
@@ -953,7 +973,7 @@ main {
     margin: 2px 0;
   }
   #pairings > div {
-    height: clamp(16px,calc((100dvh - 162px - env(safe-area-inset-bottom) -
+    height: clamp(16px,calc((100dvh - 178px - env(safe-area-inset-bottom) -
       env(safe-area-inset-top)) / 8),37px);
     grid-template-columns: 23px 1fr auto;
   }
@@ -972,9 +992,120 @@ main {
     font-size: clamp(12px,3.8dvh,18px);
   }
   #dealActions {
-    gap: 15px;
+    gap: 12px;
   }
   #showDeal {
     font-size: 12px;
   }
+}
+
+/* Allow for mobile Safari with both toolbars expanded. */
+@media (max-width:539px) and (max-height:610px) {
+  header { margin-top:calc(10px + env(safe-area-inset-top)) }
+  h1 { font-size:clamp(21px,6.4vw,27px) }
+  .mast .small { display:none }
+  nav { margin-top:6px }
+  #tools button { min-height:32px; height:32px }
+  #tools { top:calc(2px + env(safe-area-inset-top)) }
+  #word { font-size:min(7.3vw,calc(136vw / var(--letters,9)));min-height:29px }
+  #current { bottom:calc(135px + env(safe-area-inset-bottom)) }
+
+  .deal-list { bottom:calc(110px + env(safe-area-inset-bottom)) }
+  #pairings > div { height:24px }
+}
+@media (min-width:540px) and (max-height:306px) {
+  .pair-help { display:none }
+  #pairings > div { height:clamp(15px,calc((100dvh - 142px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) / 8),21px) }
+  #dealControls .bar { position:absolute;right:0;bottom:40px;gap:15px;font-size:10px }
+  #dealControls #dealActions { gap:10px }
+  #dealControls #of { font-size:10px }
+}
+
+#who:disabled { cursor:default; color:var(--mute) }
+#streak.miss #run { color:#ffa799 }
+#finale {
+  position:absolute;
+  left:var(--pad);
+  bottom:calc(180px + env(safe-area-inset-bottom));
+  width:min(33vw,490px);
+  text-shadow:0 1px 6px #061018;
+}
+#finale h2 { color:var(--gold); margin-bottom:8px }
+#eight button {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:clamp(30px,4.8dvh,54px);
+  border-bottom:1px solid var(--line);
+  font-size:clamp(12px,1.1vw,17px);
+  text-shadow:inherit;
+}
+#eight em { font:italic clamp(16px,1.62vw,26px) Georgia,serif; color:var(--gold) }
+#time::-moz-range-thumb,
+#dealTime::-moz-range-thumb {
+  width:10px;
+  height:10px;
+  border:2px solid var(--gold);
+  border-radius:50%;
+  background:#121e24;
+}
+#dealControls .bar { white-space:nowrap }
+#dealControls input { margin:0 }
+#dealControls #prevDeal { text-align:left }
+#dealControls #nextDeal { text-align:right }
+nav button:focus-visible,
+#trail button:focus-visible,
+footer button:focus-visible { outline-offset:-2px }
+@media (max-width:740px) {
+  #finale { bottom:calc(133px + env(safe-area-inset-bottom)); width:calc(100% - 2 * var(--pad)) }
+  #finale h2 { margin-bottom:4px }
+  #eight {
+    display:grid;
+    grid-template:repeat(4,auto)/1fr 1fr;
+    grid-auto-flow:column;
+    gap:0 12px;
+  }
+  #eight button { min-height:clamp(24px,3.4dvh,30px); font-size:clamp(12px,3.2vw,14px) }
+  #eight em { display:none }
+  #streak.long #beads { display:grid; grid-template-columns:repeat(24,2px); gap:2px; margin-top:0 }
+  #streak.long #beads i { height:4px }
+  #hoop.complete #streak { bottom:calc(137px + 4 * clamp(24px,3.4dvh,30px) + env(safe-area-inset-bottom)) }
+  #hoop.complete #beads { position:absolute; bottom:100%; right:0 }
+}
+@media (max-width:365px) {
+  #dealActions { gap:8px }
+  #dealControls .bar, #dealActions button, #of { font-size:10.5px }
+  #guide { max-width:109px; line-height:1.1; text-wrap:balance }
+  .transport { gap:7px }
+  #pace { font-size:11px }
+  #pace button { padding-left:5px }
+}
+@media (min-width:540px) and (max-height:539px) {
+  #finale { bottom:calc(99px + env(safe-area-inset-bottom)); width:42vw }
+  #eight { display:grid; grid-template:repeat(4,auto)/1fr 1fr; grid-auto-flow:column; gap:0 8px }
+  #eight em { display:none }
+  #eight button { min-height:clamp(23px,8dvh,34px); font-size:clamp(10px,1.74vw,14px) }
+  #hoop.complete #streak { bottom:calc(99px + env(safe-area-inset-bottom)) }
+  .deal-list .small { font-size:8px; letter-spacing:.09em }
+}
+@media (min-width:741px) and (max-width:920px) and (min-height:540px) {
+  nav { gap:15px }
+  nav button { font-size:13px }
+  h1 { font-size:clamp(25px,3.45vw,30px); white-space:nowrap }
+  .mast .small { font-size:9px; letter-spacing:.15em }
+  .deal-list .small { font-size:9px; letter-spacing:.08em }
+}
+@media (max-width:539px) {
+  main {min-height:calc(454px + var(--safe-bottom) + var(--safe-top))}
+}
+@media (max-width:539px) and (max-height:510px) {
+  .pair-help { display:none }
+  .deal-list { bottom:calc(101px + env(safe-area-inset-bottom)) }
+  #dealControls .bar button { min-height:30px }
+  #dealControls { bottom:calc(31px + env(safe-area-inset-bottom)) }
+}
+@media (min-width:540px) and (max-height:539px) {
+  #hoop.complete #beads { display:none }
+  #hoop.complete #run { font-size:9px }
 }

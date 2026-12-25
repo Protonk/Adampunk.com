@@ -3,6 +3,7 @@ import '../bee/bee.css';
 import '../bee/slip.css';
 import '../bee/roots.css';
 const title = 'The Unbabelable Eight';
+const description = 'The 2019 Scripps National Spelling Bee in motion. Follow 565 spellers, slide letters into line, trace word roots and explore 40,320 final-round deals.';
 ---
 <!doctype html>
 <html lang="en">
@@ -12,8 +13,12 @@ const title = 'The Unbabelable Eight';
   <title>{title}</title>
   <link rel="canonical" href={new URL('/bee/',Astro.site)} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#071018" />
-  <meta name="description" content="The 2019 Scripps National Spelling Bee in motion. Follow 565 spellers through 1,390 turns. Slide the words of the last twelve rounds past the spellings the children gave." />
+  <meta name="theme-color" content="#050b13" />
+  <meta name="description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={new URL('/bee/', Astro.site)} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
 </head>
 <body>
   <main>
@@ -28,8 +33,16 @@ const title = 'The Unbabelable Eight';
         <button id="branch" aria-controls="roots" aria-pressed="false">Words Take Root</button>
       </nav>
     </header>
+    <div id="loadStatus">
+      <p id="loadMessage" role="status">The 2019 Scripps National Spelling Bee</p>
+      <noscript><p>Turn on JavaScript to explore the drawings.</p></noscript>
+      <button id="retry" hidden>Try again</button>
+      <a href="https://www.thesesquipedalian.com/index.php/download_file/view_inline/109">Scripps round sheets ↗</a>
+    </div>
     <section id="hoop" aria-labelledby="history">
-      <canvas id="lantern" tabindex="0" aria-label="Drag to turn. Pinch or scroll to zoom. Double tap to reset. Tap a word to follow its speller."></canvas>
+      <canvas id="lantern" tabindex="0" role="img" aria-labelledby="drawing"></canvas>
+      <span class="sr-only" id="drawing"></span>
+      <span class="sr-only" id="announcement" role="status"></span>
       <div id="tools">
         <button id="find" title="Find a word or speller" aria-label="Find a word or speller"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></button>
         <button id="home" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 1.6 7"/></svg></button>
@@ -39,7 +52,11 @@ const title = 'The Unbabelable Eight';
         <button id="word"></button>
         <div id="attempt"></div>
         <button id="who"></button>
-        <div id="trail"></div>
+        <div id="trail" role="group" aria-label="This speller’s rounds"></div>
+      </section>
+      <section id="finale" hidden aria-label="Round 20">
+        <h2 class="small">Eight co-champions</h2>
+        <div id="eight"></div>
       </section>
       <div id="streak"><span class="small" id="run"></span><div id="beads"></div></div>
       <section id="controls" aria-label="Performance controls">
@@ -50,23 +67,24 @@ const title = 'The Unbabelable Eight';
         </div>
         <div class="transport">
           <div class="buttons">
-            <button id="back" title="Play backwards" aria-label="Play backwards"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button>
+            <button id="back" title="Play backwards" aria-label="Play backwards"><svg viewBox="0 0 24 24"><path d="M21 5 12 12 21 19zM12 5 3 12 12 19z"/></svg></button>
+            <button id="previous" title="Previous turn" aria-label="Previous turn"><svg viewBox="0 0 24 24"><path d="M19 5 8 12l11 7zM5 5v14"/></svg></button>
             <button id="play" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path id="playShape" d="M9 6v12M15 6v12"/></svg></button>
             <button id="next" title="Next turn" aria-label="Next turn"><svg viewBox="0 0 24 24"><path d="M5 5 16 12 5 19zM19 5v14"/></svg></button>
           </div>
-          <div class="rail"><input type="range" aria-label="Time" min="0" max="1" step="any" id="time" /><div id="rounds"></div></div>
-          <div id="pace" role="group" aria-label="Playback speed">
+          <div class="rail"><input type="range" aria-label="Rounds in printed order" min="0" max="1" step="any" id="time" /><div id="rounds"></div></div>
+          <div id="pace" role="group" aria-label="Playback mode">
             <button id="watch" aria-pressed="false">Watch hoop</button>
             <button id="readWords" aria-pressed="true">Read words</button>
           </div>
         </div>
       </section>
       <section id="permutations" hidden></section>
-      <footer><a href="/swirl/">Swirl</a><span id="guide">Drag to turn · Tap a word</span><button id="deals" aria-controls="permutations" aria-pressed="false">40,320 deals</button><button id="credit">Sources</button></footer>
+      <footer><a href="/swirl/">Swirl</a><span id="guide"></span><button id="deals" aria-controls="permutations" aria-expanded="false" title="Round 20 · 40,320 deals">40,320 deals</button><button id="credit">Sources</button></footer>
     </section>
     <section id="slip" aria-labelledby="letters" hidden>
       <div id="stage">
-        <canvas id="plate" tabindex="0" role="slider" aria-label="Slide the children’s spellings with a drag or the arrow keys. Tap a word to read it."></canvas>
+        <canvas id="plate" tabindex="0" role="slider" aria-label="Letter shift"></canvas>
       </div>
       <section id="read">
         <div class="small" id="gauge"></div>
@@ -76,10 +94,16 @@ const title = 'The Unbabelable Eight';
             <span class="shift">One letter can slip the whole.</span>
             <span>Slide one line past the other.</span>
             <span class="eq">Where they agree, gold.</span></p>
-          <div class="small" id="slipWho" hidden></div>
+          <button type="button" class="small" id="slipWho" hidden></button>
+          <button id="closeWord" aria-label="Close word" hidden>×</button>
           <canvas id="loupe" role="img" hidden></canvas>
         </div>
-        <div class="small" id="slipGuide">Drag sideways · Tap a word</div>
+        <div id="slipTools">
+          <label id="chooseWord">129 words ⌄
+            <select id="slipTurn" aria-label="Choose a turn to read"><option value="">All 129 words</option></select>
+          </label>
+          <span id="slipGuide">Drag sideways · Tap a word</span>
+        </div>
         <button class="step" id="earlier" aria-label="One letter left"><span>←</span></button>
         <button class="step" id="later" aria-label="One letter right"><span>→</span></button>
       </section>
@@ -91,7 +115,7 @@ const title = 'The Unbabelable Eight';
         <div id="stops"></div>
       </div>
       <div id="specimen">
-        <div id="leaf" aria-live="polite" aria-atomic="true">
+        <div id="leaf">
           <button id="returnTurn" title="Follow this speller on the hoop"></button>
           <h2 id="lemma"></h2>
           <p id="sense"></p>
@@ -112,24 +136,28 @@ const title = 'The Unbabelable Eight';
       <div id="citations"></div>
     </dialog>
     <dialog id="lexicon" aria-label="Word index">
-      <div class="head"><input id="rootSearch" type="search" placeholder="Word, name or root" aria-label="Word, name or root" /><button class="close" aria-label="Close">×</button></div>
-      <p id="rootCount"></p>
+      <div class="head"><input id="rootSearch" type="search" placeholder="Word, name, number or root" aria-label="Word, name, number or root" /><button class="close" aria-label="Close">×</button></div>
+      <p id="rootCount" role="status"></p>
       <div id="rootResults"></div>
       <p id="coverage"></p>
     </dialog>
-    <dialog id="drawer">
-      <div class="head"><input id="search" type="search" placeholder="Word, name or number" aria-label="Word, name or number" /><button aria-label="Close" class="close">×</button></div>
+    <dialog id="drawer" aria-label="Find a turn">
+      <div class="head"><input id="search" type="search" placeholder="Word, name, number or round" aria-label="Word, name, number or round" /><button aria-label="Close" class="close">×</button></div>
+      <p id="matchCount" role="status"></p>
       <div id="matches"></div>
     </dialog>
-    <dialog id="sources"><button class="close" aria-label="Close">×</button>
+    <dialog id="sources" aria-label="Sources"><button class="close" aria-label="Close">×</button>
       <h2>May 27–31, 2019</h2>
-      <a href="https://www.thesesquipedalian.com/index.php/download_file/view_inline/109">Scripps · Round sheets ↗</a>
-      <a href="https://cdn.spellingbee.com/bee/summary_results_for_the_prelims.pdf?1510753=">Scripps · Preliminaries ↗</a>
-      <a href="https://www.theguardian.com/sport/live/2019/may/30/spelling-bee-live-tv-espn">Bryan Armen Graham · The Guardian ↗</a>
-      <a href="/bee/record.json">Turn record · JSON ↗</a>
-      <p>26 shared questions · Individual written results unavailable.</p>
-      <p>Round 3 · 369 correct, 50 advanced on points.</p>
-      <p>Time follows printed order. The eight fans group Round 20 deals by the first word. Changed pairings have unknown outcomes.</p>
+      <a target="_blank" rel="noopener" href="https://www.thesesquipedalian.com/index.php/download_file/view_inline/109">Scripps round sheets · The Sesquipedalian ↗</a>
+      <a target="_blank" rel="noopener" href="https://cdn.spellingbee.com/bee/summary_results_for_the_prelims.pdf?1510753=">Scripps · Preliminaries ↗</a>
+      <a target="_blank" rel="noopener" href="https://spellingbee.com/blog/next-finalists">Scripps · The cut ↗</a>
+      <a target="_blank" rel="noopener" href="https://www.theguardian.com/sport/live/2019/may/30/spelling-bee-live-tv-espn">Bryan Armen Graham · The Guardian ↗</a>
+      <a target="_blank" rel="noopener" href="/bee/record.json">Turn record · JSON ↗</a>
+      <p>Round 1 · 26 shared questions. Individual written results unavailable.</p>
+      <p>Round 3 · 369 correct, 50 advanced on points. The last 16 begin Round 9.</p>
+      <p>Each strand keeps a speller’s place. The count follows consecutive correct turns across all spellers in printed order.</p>
+      <p>Letters compares the recorded spellings in Rounds 9–20, ignoring accents.</p>
+      <p>Eight fans group Round 20 deals by first word. Only the original round has recorded results.</p>
     </dialog>
   </main>
   <script>import '../bee/index.js';</script>

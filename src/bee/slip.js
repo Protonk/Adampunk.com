@@ -1,4 +1,4 @@
-const { abs, floor, ceil, round, min, max, sin, log } = Math;
+const { abs, floor, ceil, round, min, max, log } = Math;
 const clamp = (x, a, b) => max(a, min(b, x));
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
@@ -11,6 +11,7 @@ export function register(book) {
     given: event.given,
     correct: event.correct,
     forms: event.forms.split(', '),
+    event,
   }));
 
   // A line is one cell per letter with one more before every word. Nothing
@@ -75,7 +76,7 @@ export function register(book) {
 
 const ICE = [143, 220, 232], ROSE = [255, 148, 130], GOLD = [255, 208, 122];
 const LIT = [
-  [208, 224, 210, .56],
+  [245, 218, 154, .72],
   [232, 222, 172, .72],
   [246, 214, 140, .86],
   [255, 208, 122, .95],
@@ -84,11 +85,10 @@ const LIT = [
 const paint = (c, a) => `rgba(${round(c[0])},${round(c[1])},${round(c[2])},${a.toFixed(3)})`;
 const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-export function slip(book) {
+export function slip(book, follow) {
   const $ = (id) => document.getElementById(id);
   const panel = $('slip');
   const { turns, A, G, startA, startG, lengthA, lengthG, compare } = register(book);
-  const last = turns.at(-1).round;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const plate = $('plate'), ctx = plate.getContext('2d');
   const loupe = $('loupe'), lens = loupe.getContext('2d');
@@ -100,15 +100,14 @@ export function slip(book) {
     aim: 0,
     hold: null,
     wheel: 0,
-    rest: 0,
     shown: still.matches ? 1e9 : 0,
     pick: -1,
     said: null,
     began: 0,
     then: 0,
-    drawn: 0,
     plan: still.matches ? [] : [[3100, -1], [7200, 0]],
     slow: false,
+    touched: false,
   };
 
   function fit() {
@@ -121,52 +120,39 @@ export function slip(book) {
     }
     plate.width = round(W * ratio);
     plate.height = round(H * ratio);
-    const cells = max(A.length, G.length) + 1, wide = min(W, 900), tall = H - 44;
+    const cells = max(A.length, G.length) + 1, wide = min(W, 1200), tall = H - 44;
     let w = min(22, wide / 26);
     for (; w > 4; w -= .04) {
       if (ceil(cells / floor(wide / w)) * w * 1.17 <= tall) break;
     }
     const cols = floor(wide / w), rows = ceil(cells / cols), h = w * 1.17;
-    const reach = min(20, floor((cols - 1) / 2));
+    const reach = 20;
+    view.tickWidth = min(w, (wide - 6) / (2 * reach + 1));
     let peak = 1;
     for (let k = -reach; k <= reach; k++) peak = max(peak, compare(k).longest);
     Object.assign(view, { W, H, ratio, w, h, cols, rows, reach, peak, x: (W - cols * w) / 2, y: max(0, (tall - rows * h) / 2) });
     state.aim = clamp(state.aim, -reach, reach);
     plate.setAttribute('aria-valuemin', -reach);
     plate.setAttribute('aria-valuemax', reach);
+    plate.setAttribute('aria-valuenow', round(state.slip));
     glass();
     wake();
   }
-  // In the glass the asked line is set as running text. Each given letter
-  // rides on the column of the asked letter it lies over.
-  const column = { from: 0, at: [], pitch: 12 };
-  const centre = (i) => {
-    const { from, at, pitch } = column, k = i - from;
-    return k < 0 ? at[0] + k * pitch : k >= at.length ? at.at(-1) + (k - at.length + 1) * pitch : at[k];
-  };
+  // Keep both lines on the same evenly spaced columns. A gap on the
+  // upper line must never insert a false space into the lower spelling.
+  const centre = (i) => (i - startA[state.pick] - (lengthA(state.pick) + 1) / 2) * view.cw;
   function glass() {
-    state.caption = -1;
     const lw = $('note').getBoundingClientRect().width;
     if (!lw || state.pick < 0) return;
-    const size = clamp(lw / 16, 21, 24), first = startA[state.pick] + 1, count = lengthA(state.pick);
-    Object.assign(view, { lw, size });
+    const cw = min(15, (lw - 32) / (lengthA(state.pick) + 1));
+    Object.assign(view, { lw, cw, size: min(24, cw * 1.72) });
     loupe.width = round(lw * view.ratio);
     loupe.height = round(view.lh * view.ratio);
-    lens.font = 'italic ' + size + 'px Georgia,"Times New Roman",serif';
-    const from = max(0, first - 48), edges = [0];
-    for (let i = from; i < min(A.length, first + count + 48); i++) {
-      edges.push(edges.at(-1) + (A[i].gap ? size * .62 : lens.measureText(A[i].raw).width + size * .035));
-    }
-    const middle = (edges[first - from] + edges[first - from + count]) / 2;
-    column.from = from;
-    column.at = edges.slice(1).map((right, k) => (edges[k] + right) / 2 - middle);
-    column.pitch = view.cw = edges.at(-1) / (edges.length - 1);
   }
-
   function draw(now) {
     const { w, h, cols, rows, x: x0, y: y0, W, H, ratio, reach } = view;
-    // Letters in register rest. The given letters that meet nothing keep drifting.
-    const at = state.slip, n = round(at), d = at - n, drift = state.rest * .12 * sin(now / 860);
+    // The two recorded lines stay still at rest; only a direct gesture moves them.
+    const at = state.slip, n = round(at), d = at - n;
     const near = clamp(1 - abs(d) / .46, 0, 1), fuse = near * near * (3 - 2 * near);
     const c = compare(n), size = w * .95, base = h / 2 + size * .345;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -185,12 +171,12 @@ export function slip(book) {
       else ctx.fillText(cell.ch, x, y);
     }
     // A cell that slides past the end of a row enters the next one.
-    function put(cell, i, dx) {
+    function put(cell, i, dx, dy = 0) {
       if (i < 0 || i >= state.shown) return;
       const col = i % cols, y = y0 + (i - col) / cols * h + base;
-      glyph(cell, x0 + (col + .5 + dx) * w, y);
-      if (dx > 0 && col === cols - 1) glyph(cell, x0 + (dx - .5) * w, y + h);
-      else if (dx < 0 && !col) glyph(cell, x0 + (cols + .5 + dx) * w, y - h);
+      glyph(cell, x0 + (col + .5 + dx) * w, y + dy);
+      if (dx > 0 && col === cols - 1) glyph(cell, x0 + (dx - .5) * w, y + h + dy);
+      else if (dx < 0 && !col) glyph(cell, x0 + (cols + .5 + dx) * w, y - h + dy);
     }
     ctx.fillStyle = paint(LIT[4], .085 * fuse);
     for (const [from, to] of c.ground) {
@@ -200,11 +186,11 @@ export function slip(book) {
         i = stop;
       }
     }
-    // The given line rests faint where it does not meet, and lifts as it moves.
+    // Offset the two inks on disagreements. A match shares a single gold glyph.
     ctx.fillStyle = paint(ICE, .74);
     for (const i of c.cold) if (!A[i].mark) put(A[i], i, 0);
-    ctx.fillStyle = paint(ROSE, .25 + .5 * (1 - fuse));
-    for (const j of c.ghost) put(G[j], j + n, d + drift);
+    ctx.fillStyle = paint(ROSE, .72 + .12 * (1 - fuse));
+    for (const j of c.ghost) put(G[j], j + n, d, h * .16);
     for (let b = 0; b < 5; b++) {
       const [r, g, bl, alpha] = LIT[b], tone = [r, g, bl], share = 1 - .5 * fuse * fuse;
       ctx.fillStyle = paint(blend(ICE, tone, fuse), (.7 + (alpha - .7) * fuse) * (fuse > .985 ? 1 : share));
@@ -236,19 +222,20 @@ export function slip(book) {
     }
     ctx.restore();
     // The scale gives the longest run at each position on a logarithmic height.
+    const pitch = view.tickWidth;
     const mid = x0 + cols * w / 2, foot = y0 + rows * h + 33, top = log(1 + view.peak);
     ctx.fillStyle = 'rgba(187,214,227,.22)';
-    ctx.fillRect(mid - (reach + .5) * w, foot, (2 * reach + 1) * w, 1);
+    ctx.fillRect(mid - (reach + .5) * pitch, foot, (2 * reach + 1) * pitch, 1);
     for (let k = -reach; k <= reach; k++) {
       const tall = 2 + 22 * log(1 + compare(k).longest) / top;
       ctx.fillStyle = k === n ? paint(LIT[4], .55 + .45 * fuse) : 'rgba(153,176,189,.5)';
-      ctx.fillRect(mid + k * w - 1.1, foot - tall, 2.2, tall);
+      ctx.fillRect(mid + k * pitch - 1.1, foot - tall, 2.2, tall);
       if (k % 5 === 0) {
         ctx.fillStyle = 'rgba(153,176,189,.55)';
-        ctx.fillRect(mid + k * w - .5, foot + 1, 1, k ? 3 : 5);
+        ctx.fillRect(mid + k * pitch - .5, foot + 1, 1, k ? 3 : 5);
       }
     }
-    const px = mid + clamp(at, -reach - .6, reach + .6) * w;
+    const px = mid + clamp(at, -reach - .6, reach + .6) * pitch;
     ctx.fillStyle = '#ffda92';
     ctx.beginPath();
     ctx.moveTo(px, foot + 2);
@@ -257,20 +244,22 @@ export function slip(book) {
     ctx.fill();
     if (state.pick >= 0) {
       if (state.caption !== state.pick || state.said !== n) caption(n);
-      magnify(n, d, drift, fuse, c);
+      magnify(n, d, fuse, c);
     }
     if (state.said !== n) {
       state.said = n;
-      const where = n ? abs(n) + (n < 0 ? ' left' : ' right') : 'No slip';
+      const where = n ? (n < 0 ? '← ' : '→ ') + abs(n) + (abs(n) === 1 ? ' letter' : ' letters') : 'No slip';
       const amount = c.longest + (c.longest === 1 ? ' letter' : ' letters') + ' in a row';
-      $('gauge').innerHTML = `<b>${where}</b> · ${amount}`;
+      $('gauge').innerHTML = `<b>${where}</b><span>${amount}</span>`;
       plate.setAttribute('aria-valuenow', n);
-      plate.setAttribute('aria-valuetext', where + ', ' + amount);
+      const selected = state.pick >= 0 ? 'Round ' + turns[state.pick].round + ', ' + turns[state.pick].name + ', asked ' + turns[state.pick].asked + '. ' : '';
+      const displacement = n ? abs(n) + (n < 0 ? ' left' : ' right') : 'No slip';
+      plate.setAttribute('aria-valuetext', selected + displacement + ', ' + amount);
     }
   }
 
   // The same two lines around the chosen word, straightened out at reading size.
-  function magnify(n, d, drift, fuse, c) {
+  function magnify(n, d, fuse, c) {
     const { lw, lh, ratio, size } = view;
     lens.setTransform(ratio, 0, 0, ratio, 0, 0);
     lens.clearRect(0, 0, lw, lh);
@@ -282,16 +271,18 @@ export function slip(book) {
       if (alpha <= 0) return;
       lens.fillStyle = paint(color, alpha);
       if (cell.gap) lens.fillRect(lw / 2 + x - 1.4, y - size * .28, 2.8, 2.8);
-      else lens.fillText(cell.raw, lw / 2 + x, y);
+      else lens.fillText(cell.raw, lw / 2 + x, y, view.cw * .97);
     };
-    const middle = startA[state.pick] + 1 + lengthA(state.pick) / 2, half = ceil(lw / column.pitch / 2) + 6;
+    const middle = startA[state.pick] + 1 + lengthA(state.pick) / 2, half = ceil(lw / view.cw / 2) + 6;
     for (let i = floor(middle - half); i <= middle + half; i++) {
-      const a = A[i], g = G[i - n], hit = a && c.hit[i], x = centre(i);
+      const a = A[i], hit = a && c.hit[i], x = centre(i);
       const own = a && a.word === state.pick && !a.gap ? 1 : .42;
       if (a) mark(a, x, 20, hit ? blend(ICE, GOLD, fuse) : ICE, own);
-      const givenAlpha = g && g.word === state.lower && !g.gap ? 1 : .32;
-      const move = hit ? d : d + drift;
-      if (g) mark(g, x + (centre(i + Math.sign(move)) - x) * abs(move), 45, hit ? blend(ROSE, GOLD, fuse) : ROSE, givenAlpha);
+      const g = G[i - n];
+      if (g && state.lower >= 0) {
+        const intensity = g.word === state.lower && !g.gap ? 1 : .32;
+        mark(g, x + d * view.cw, 45, hit ? blend(ROSE, GOLD, fuse) : ROSE, intensity);
+      }
     }
   }
 
@@ -327,23 +318,28 @@ export function slip(book) {
         }
       }
     }
-    const calm = !state.hold && !wheeling && state.slip === state.aim &&
-      state.shown === 1e9 && !still.matches;
-    state.rest = clamp(state.rest + (calm ? dt / 1.6 : -dt * 6), 0, 1);
-    // At rest the drift is slow enough for twenty frames a second.
-    if (!calm || now - state.drawn > 45) {
-      state.drawn = now;
-      draw(now);
-    }
-    if (!still.matches || state.slip !== state.aim || state.hold || wheeling) wake();
+    draw(now);
+    if (state.plan.length || state.shown < 1e9 || state.slip !== state.aim || state.hold || wheeling) wake();
     else state.then = 0;
   }
   function wake() {
     if (!frame && !document.hidden && !panel.hidden) frame = requestAnimationFrame(tick);
   }
   function mine() {
+    state.touched = true;
     state.plan.length = 0;
     state.slow = false;
+    state.shown = 1e9;
+  }
+  function intro() {
+    if (still.matches || state.touched || panel.hidden) return;
+    state.began = 0;
+    state.then = 0;
+    state.slip = state.aim = state.speed = 0;
+    state.slow = false;
+    state.shown = 0;
+    state.plan = [[3100, -1], [7200, 0]];
+    wake();
   }
   // Past the ends of the scale the line stretches and comes back.
   const soft = (x) => {
@@ -370,23 +366,31 @@ export function slip(book) {
     }
     const u = turns[state.lower], same = state.lower === i;
     const label = (v) => 'Round ' + v.round + ' · ' + v.name;
-    $('slipWho').textContent = label(t) + (same && t.round === last ? ' · Co-champion' : '');
+    $('slipWho').textContent = label(t) + ' →';
+    $('slipWho').setAttribute('aria-label', 'Open ' + label(t) + ' on the hoop, asked ' + t.asked + '.');
+    $('slipWho').onclick = () => follow?.(t.event);
     $('slipWho').classList.toggle('ask', !same);
     $('slipGuide').classList.toggle('giv', !same);
     const others = t.forms.filter((f) => f !== t.asked);
-    $('slipGuide').textContent = !same ? (u ? label(u) : '—') :
-      t.correct && others.length ? 'Also ' + others.join(', ') : 'Drag sideways · Tap a word';
+    $('slipGuide').textContent = !same
+      ? (u ? label(u) : 'No spelling here')
+      : t.correct && others.length ? 'Also ' + others.join(', ') : 'Tap name to follow';
     loupe.setAttribute('aria-label', label(t) + ', asked ' + t.asked + '. ' +
-      (u ? label(u) + ', gave ' + u.given + '.' : 'No spelling underneath.'));
+      (u ? label(u) + ', gave ' + u.given + '.' : 'No spelling at this alignment.'));
   }
   function choose(word) {
     state.pick = word;
     state.caption = -1;
     const t = turns[word];
     $('words').hidden = !!t;
-    $('slipWho').hidden = loupe.hidden = !t;
+    $('closeWord').hidden = $('slipWho').hidden = loupe.hidden = !t;
     $('slipGuide').classList.remove('giv');
     $('slipGuide').textContent = 'Drag sideways · Tap a word';
+    $('slipTurn').value = t ? String(word) : '';
+    const n = round(state.slip), result = compare(n);
+    plate.setAttribute('aria-valuetext', (t ? 'Round ' + t.round + ', ' + t.name + ', asked ' + t.asked + '. ' : '') +
+      (n ? abs(n) + (abs(n) === 1 ? ' letter' : ' letters') + (n < 0 ? ' left' : ' right') : 'No slip') + ', ' + result.longest +
+      (result.longest === 1 ? ' letter' : ' letters') + ' in a row');
     if (t) {
       glass();
       caption(round(state.slip));
@@ -402,7 +406,7 @@ export function slip(book) {
     const { w, h, cols, rows, x: x0, y: y0 } = view, box = plate.getBoundingClientRect();
     const x = e.clientX - box.left, y = e.clientY - box.top;
     if (y > y0 + rows * h + 2) {
-      nudge(x < x0 + cols * w / 2 + state.slip * w ? -1 : 1);
+      settle((x - (x0 + cols * w / 2)) / view.tickWidth);
       return;
     }
     // Stop the opening motion on the closest notch at the instant of the tap.
@@ -416,6 +420,8 @@ export function slip(book) {
   // One finger moves the given line. The cell under it sets the distance.
   function grip(node, pitch, tapped) {
     node.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || (e.button != null && e.button !== 0)) return;
+      if (node === $('read') && e.target.closest('button,select,input,a')) return;
       if (state.hold) return;
       try {
         node.setPointerCapture(e.pointerId);
@@ -454,16 +460,27 @@ export function slip(book) {
     };
     node.addEventListener('pointerup', release);
     node.addEventListener('pointercancel', release);
+    node.addEventListener('lostpointercapture', release);
   }
   grip(plate, () => view.w, tap);
-  grip($('read'), () => state.pick < 0 ? view.w : view.cw, (e) => {
-    const box = $('read').getBoundingClientRect();
-    nudge(e.clientX < box.left + box.width / 2 ? -1 : 1);
+  grip($('read'), () => state.pick < 0 ? view.w : view.cw);
+  $('closeWord').onclick = () => {
+    choose(-1);
+    plate.focus({ preventScroll: true });
+  };
+  $('slipTurn').addEventListener('change', () => {
+    mine();
+    settle(state.slip);
+    const value = $('slipTurn').value;
+    mine();
+    if (value === '') choose(-1);
+    else {
+      choose(Number(value));
+      $('slipWho').focus({ preventScroll: true });
+    }
   });
   for (const [id, direction] of [['earlier', -1], ['later', 1]]) {
-    $(id).addEventListener('click', (event) => {
-      if (event.detail === 0) nudge(direction);
-    });
+    $(id).addEventListener('click', () => nudge(direction));
   }
 
   plate.addEventListener('wheel', (e) => {
@@ -478,11 +495,19 @@ export function slip(book) {
     wake();
   }, { passive: false });
   addEventListener('keydown', (e) => {
-    if (panel.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (panel.hidden || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target === $('slipTurn')) return;
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key];
     if (step) settle(state.aim + step);
-    else if (e.key === 'Home') settle(0);
-    else if (e.key === 'Escape') choose(-1);
+    else if (e.key === 'Home') settle(-view.reach);
+    else if (e.key === 'End') settle(view.reach);
+    else if (e.key === '0') settle(0);
+    else if (e.key === 'PageUp') settle(state.aim + 5);
+    else if (e.key === 'PageDown') settle(state.aim - 5);
+    else if (e.key === 'Escape') {
+      choose(-1);
+      $('slipTurn').focus({ preventScroll: true });
+    }
     else return;
     mine();
     e.preventDefault();
@@ -491,6 +516,33 @@ export function slip(book) {
     state.then = 0;
     wake();
   });
+  still.addEventListener('change', () => {
+    if (still.matches) {
+      state.plan.length = 0;
+      state.shown = 1e9;
+      state.speed = state.wheel = 0;
+      settle(state.slip);
+    } else intro();
+    state.then = 0;
+    wake();
+  });
+  new MutationObserver(() => {
+    state.then = 0;
+    if (panel.hidden) state.began = 0;
+    else intro();
+  }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   new ResizeObserver(fit).observe($('stage'));
+  const selector = $('slipTurn');
+  selector.onpointerdown = () => {
+    mine();
+    settle(state.slip);
+  };
+  for (const [i, t] of turns.entries()) {
+    const option = document.createElement('option');
+    option.value = String(i);
+    option.textContent = 'Round ' + t.round + ' · ' + t.name + ' · ' + t.asked;
+    selector.append(option);
+  }
+  selector.setAttribute('aria-description', 'Recorded spellings. Accents are ignored when comparing letters.');
   fit();
 }

@@ -57,4 +57,6 @@ test('Webster index matches accepted forms only, retaining alternate headwords',
   }
   assert.equal(headwords.grandiliquent,undefined);
   assert.equal(headwords.bougainvillaea[0].line,100395);
+  assert.equal(headwords.vibratiuncle[0].label,'a.');
+  assert.equal(headwords.koftgari[0].label,'a.');
 });

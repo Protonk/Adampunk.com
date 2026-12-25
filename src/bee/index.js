@@ -27,8 +27,12 @@ const state = {
   now: 0,
 };
 let deals, exploring = false, model, book, scene, frame = 0, then, prev = '', sized = false;
-let slipReady = false, walk;
-let preferredMode;
+let slipReady = false, walk, trailOwner;
+let preferredMode, returnScope, glance;
+const hoopDescription = 'Each speller has a strand. A gap marks a departure. Eight strands stay open. ' +
+  'Drag to rotate. Pinch or scroll to zoom. Select a word to follow its speller. ' +
+  'Left and right step through turns. Space plays or pauses. Escape releases. Home resets the view.';
+$('drawing').textContent = hoopDescription;
 function setScope(start) {
   state.start = start;
   state.mode = preferredMode ?? (start === 1 ? 'watch' : 'read');
@@ -39,8 +43,8 @@ function resize() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight,
     ratio = Math.min(2.5, devicePixelRatio || 1);
-  const phone = w <= 740 && h >= 540;
-  if (!sized || phone !== state.phone) state.rows = opening(phone);
+  const phone = w <= 740 && (w < 540 || h >= 540);
+  if (!sized) state.rows = opening(phone);
   const style = getComputedStyle(document.querySelector('main'));
   const inset = (k) => parseFloat(style.getPropertyValue('--safe-' + k)) || 0;
   Object.assign(state, { phone, topInset: inset('top'), bottomInset: inset('bottom') });
@@ -67,6 +71,7 @@ function rebuild() {
     const b = create('button', r);
     b.style.left = (r - state.start) / (21 - state.start) * 100 + '%';
     b.title = 'Round ' + r;
+    b.setAttribute('aria-label', b.title);
     b.onclick = () => seek(r);
     $('rounds').append(b);
   }
@@ -98,6 +103,8 @@ function animate(ms) {
     }
   }
   state.event = book.at(state.time);
+  state.reduced = still.matches;
+  state.finished = state.time === 21 && !state.selected && !state.whole && !state.assignment.size;
   state.watching = state.mode === 'watch' && state.dir !== 0 && !state.selected;
   scene = draw(ctx, model, state);
   readout();
@@ -117,6 +124,7 @@ function play(dir) {
   if (dir) {
     restore();
     state.whole = false;
+    glance = null;
     if (state.selected) {
       const list = state.selected.person.turns;
       if (!state.clock && state.selected === (dir > 0 ? list.at(-1) : list[0])) {
@@ -135,6 +143,7 @@ function play(dir) {
 function seek(t) {
   play(0);
   state.whole = false;
+  glance = null;
   state.clock = null;
   state.time = clamp(t, state.start, 21);
   if (state.assignment.size && book.at(state.time).round !== model.changed) restore();
@@ -146,29 +155,60 @@ function seek(t) {
 }
 function focus(e) {
   if (exploring) navigate('');
-  if (e.round < state.start || (e.person && !state.assignment.size && state.start === 9)) {
-    state.start = 1;
+  restore();
+  if (!state.selected) returnScope = state.start;
+  if (state.start === 9) {
+    setScope(1);
     rebuild();
   }
   seek(e.time);
-  state.selected = e.person && !state.assignment.size ? e : null;
+  state.selected = e.person ? e : null;
   request();
 }
+function follow(e) {
+  navigate('');
+  focus(e);
+  requestAnimationFrame(() => $(e.person ? 'word' : 'time').focus({ preventScroll: true }));
+}
+function champions() {
+  $('eight').replaceChildren(...book.rounds[20].map((e) => {
+    const b = create('button', '');
+    b.append(create('span', e.person.name), create('em', e.word));
+    b.setAttribute('aria-label', e.person.name + ', ' + e.word + '. Follow speller');
+    b.onclick = () => follow(e);
+    return b;
+  }));
+}
+function trailEdges() {
+  const trail = $('trail');
+  trail.classList.toggle('moreLeft', trail.scrollLeft > 1);
+  trail.classList.toggle('moreRight', trail.scrollLeft + trail.clientWidth < trail.scrollWidth - 1);
+}
+$('trail').onscroll = trailEdges;
 function readout() {
   const e = state.event, card = state.assignment.get(e) ?? e;
-  const { dir, whole, start, time, selected, watching } = state;
+  const { dir, whole, start, time, selected, watching, finished } = state;
   const mode = selected ? 'read' : state.mode;
   const overview = watching && !e.cut;
-  const pct = (time - start) / (21 - start);
-  $('time').value = time;
+  const pct = whole ? 1 : (time - start) / (21 - start);
+  $('time').value = whole ? 21 : time;
   $('time').style.setProperty('--pct', pct * 100 + '%');
   // In Watch, only a new round or the cut should change the readout.
   const key = [overview ? 'r' + e.round : e.index, mode, dir, whole, selected?.index,
-    start, state.assignment.size].join('/');
+    start, state.assignment.size, finished].join('/');
+  const lone = selected?.person.turns.length === 1;
+  const first = selected ? selected === selected.person.turns[0] : e === book.rounds[start][0];
+  const last = selected ? selected === selected.person.turns.at(-1) : e === book.events.at(-1);
+  if ($('previous').disabled !== first) $('previous').disabled = first;
+  if ($('next').disabled !== last) $('next').disabled = last;
   if (key === prev) return;
   prev = key;
+  $('play').disabled = $('back').disabled = lone;
+  $('current').hidden = finished;
+  $('finale').hidden = !finished;
+  $('hoop').classList.toggle('complete', finished);
   $('playShape').setAttribute('d', dir ? 'M9 6v12M15 6v12' : 'M8 5 19 12 8 19z');
-  $('play').title = dir ? 'Pause' : 'Play';
+  $('play').title = dir ? 'Pause' : finished ? 'Replay from Round ' + start : 'Play';
   $('play').setAttribute('aria-label', $('play').title);
   pressed('back', dir < 0);
   pressed('watch', mode === 'watch');
@@ -176,18 +216,31 @@ function readout() {
   pressed('still', whole);
   $('still').hidden = state.assignment.size > 0;
   $('restore').hidden = !state.assignment.size;
-  // Leave room for the current round between the other tick labels.
+  // Keep the scale fixed, including both endpoint rounds.
   const ticks = $('rounds').children;
-  const width = $('time').clientWidth;
-  const stride = Math.max(1, Math.ceil(ticks.length * (state.phone ? 18 : 26) / width));
+  const width = Math.max(1, $('time').clientWidth - 14);
+  const stride = Math.max(1, Math.ceil(ticks.length * 25 / width));
   for (const tick of ticks) {
     const r = Number(tick.textContent);
-    tick.hidden = r !== e.round && ((r - start) % stride !== 0 || Math.abs(r - e.round) < stride);
-    tick.setAttribute('aria-pressed', String(r === e.round));
+    tick.hidden = r !== 20 && r !== start && ((r - start) % stride !== 0 || 20 - r < stride);
+    tick.setAttribute('aria-pressed', String(!whole && r === e.round));
   }
+  $('rounds').hidden = !!selected;
+  $('time').disabled = lone;
   $('word').hidden = overview;
   $('current').classList.toggle('following', Boolean(selected));
-  $('trail').replaceChildren();
+  // Keep the same buttons while following a child so focus survives a step.
+  const trail = $('trail');
+  if (trailOwner !== selected?.person) {
+    trailOwner = selected?.person;
+    trail.replaceChildren(...(trailOwner?.turns ?? []).map((t) => {
+      const b = create('button', t.round);
+      b.title = t.word;
+      b.setAttribute('aria-label', 'Round ' + t.round + ' ' + t.word);
+      b.onclick = () => focus(t);
+      return b;
+    }));
+  }
   if (overview) {
     const count = book.rounds[e.round].length - (e.round === 3 ? 1 : 0);
     const summary = e.prompt ? 'Written · ' + count + ' items' : 'Round ' + e.round + ' · ' + count + ' spellers';
@@ -196,24 +249,32 @@ function readout() {
     $('word').removeAttribute('title');
     for (const id of ['word', 'attempt', 'who', 'run', 'beads']) $(id).replaceChildren();
     $('streak').hidden = true;
+    $('announcement').textContent = '';
     $('guide').textContent = 'Pause to read · Tap a word';
     return;
   }
-  $('time').setAttribute('aria-valuetext', 'Round ' + e.round + ' · ' + card.word);
+
   $('place').textContent = whole
-    ? (start === 9 ? 'Rounds 9 – 20' : 'Rounds 1 – 20 · 26 written')
+    ? (start === 9 ? 'Rounds 9–20' : 'Rounds 1–20 · 26 written questions')
     : e.prompt
-    ? 'Written · ' + e.prompt.type + ' · R' + e.prompt.round
+    ? 'Round 1 · ' + e.prompt.type
     : e.cut
-    ? 'Round 3 · On points'
-    : 'Round ' + e.round + '   /   ' + (e.seat + 1) + ' of ' +
+    ? 'Round 3 · Advanced on points'
+    : 'Round ' + e.round + ' / ' + (e.seat + 1) + ' of ' +
       (book.rounds[e.round].length - (e.round === 3 ? 1 : 0));
-  const label = whole ? (start === 9 ? '129 words' : '1,390 turns') : card.word;
+  const label = whole ? (start === 9 ? '129 turns' : '1,390 turns') : card.word;
+  $('time').setAttribute('aria-valuetext', $('place').textContent + ' · ' + label);
   $('word').textContent = label;
   $('word').style.setProperty('--letters', Math.max(8, label.length));
   if (!dir && !whole && card.forms && card.forms !== label) $('word').title = card.forms;
   else $('word').removeAttribute('title');
-  $('word').disabled = whole || !e.person;
+  const canFollow = !whole && !!e.person && !state.assignment.size;
+  $('word').disabled = $('who').disabled = !canFollow;
+  for (const id of ['word', 'who']) {
+    if (canFollow) $(id).setAttribute('aria-label', (id === 'word' ? label + '. ' : '') +
+        (selected ? 'Release ' : 'Follow ') + e.person.name + ', speller ' + e.number);
+    else $(id).removeAttribute('aria-label');
+  }
   const cut = e.person?.outcome === 'cut' && e.round === 3;
   const unusual = e.correct && e.given !== e.word;
   $('attempt').textContent = whole
@@ -223,66 +284,74 @@ function readout() {
     : state.assignment.size
     ? 'Original pairing'
     : e.person && !e.correct
-    ? (e.given ? '×  ' + e.given : '×  Spelling unrecorded')
+    ? (e.given ? '× ' + e.given : '× Spelling unrecorded')
     : cut
     ? 'Correct · below cutoff'
     : unusual
-    ? 'Accepted · ' + e.given
+    ? 'Recorded as correct · ' + e.given
     : e.prompt
-    ? 'Item ' + e.prompt.number + ' of 26'
+    ? 'Question ' + e.prompt.number + ' of 26' +
+        (e.prompt.round > 1 ? ' · Counts toward Round ' + e.prompt.round : '')
+    : e.cut
+    ? '369 correct · 50 advanced'
     : e.person && e.round === 20
     ? 'Co-champion'
     : '';
-  $('attempt').className = e !== card ? 'open' : e.correct || e.prompt ? 'quiet' : '';
+  $('attempt').className = e !== card ? 'open' : e.correct || e.prompt || e.cut ? 'quiet' : '';
   $('who').textContent = whole
     ? ''
     : e.person
-    ? (selected ? '×  ' : '') + e.person.name + '  ·  ' + e.number
+    ? e.person.name + ' · #' + e.number
     : '';
   $('guide').textContent = state.assignment.size
-    ? 'Original seats · New words'
+    ? 'Play restores history'
     : selected
-    ? 'Following · Tap name to release'
-    : 'Drag to turn · Tap a word';
+    ? 'Tap name to release'
+    : watching
+    ? 'Pause to read · Tap a word'
+    : 'Drag to rotate · Tap a word';
+  $('announcement').textContent = dir ? '' : finished
+    ? e.run + ' in a row. Eight co-champions.'
+    : ['place', 'word', 'attempt', 'who'].map((id) => $(id).textContent).filter(Boolean).join('. ');
   if (selected) {
-    for (const t of selected.person.turns) {
-      const b = create('button', t.round);
-      b.title = t.word;
-      b.setAttribute('aria-label', 'Round ' + t.round + ' ' + t.word);
-      b.setAttribute('aria-pressed', String(t === e));
-      b.onclick = () => focus(t);
-      $('trail').append(b);
-    }
+    const i = selected.person.turns.indexOf(selected);
+    Array.from(trail.children).forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    const marker = trail.children[i];
+    trail.scrollLeft = marker.offsetLeft + (marker.offsetWidth - trail.clientWidth) / 2;
+    trailEdges();
   }
-  const marker = $('trail').querySelector('[aria-pressed=true]');
-  if (marker) $('trail').scrollLeft = marker.offsetLeft - $('trail').clientWidth / 2;
   // Let the last unbroken line arrive in gold before giving its length.
   $('streak').hidden = !!selected || whole || !!state.assignment.size || !e.person ||
     (dir !== 0 && e.index > model.lastMiss);
-  $('streak').classList.toggle('compact', e.person?.name.length > 16);
-  $('run').textContent = e.run ? e.run + ' in a row' : 'Miss';
-  $('beads').replaceChildren(...Array.from({ length: Math.min(e.run, 60) }, () => create('i', '')));
-  $('streak').classList.toggle('long', e.run >= 15);
+  $('streak').classList.toggle('miss', !e.run);
+  $('streak').title = 'Consecutive correct turns across all spellers';
+  // In Final 16 the visible run starts at the first turn of Round 9.
+  const run = Math.min(e.run, e.index - book.rounds[start][0].index + 1);
+  $('run').textContent = run ? run + ' in a row' : 'Miss';
+  $('beads').replaceChildren(...Array.from({ length: Math.min(run, 60) }, () => create('i', '')));
+  $('streak').classList.toggle('long', run >= 15);
 }
 function step(n) {
   if (exploring) {
     deals.step(n);
     return;
   }
+  if (state.time === 21 && n < 0) return seek(book.events.at(-1).time);
   const list = state.selected?.person.turns ?? book.events;
-  const i = list.indexOf(state.event), e = list[clamp(i + n, 0, list.length - 1)];
+  const i = list.indexOf(state.selected ?? book.at(state.time));
+  const i0 = state.selected ? 0 : book.rounds[state.start][0].index;
+  const e = list[clamp(i + n, i0, list.length - 1)];
   if (state.selected) focus(e);
-  else {
-    if (e.round < state.start) {
-      state.start = 1;
-      rebuild();
-    }
-    seek(e.time);
-  }
+  else seek(e.time);
 }
 function releaseSpeller() {
   state.selected = null;
   state.clock = null;
+  if (returnScope === 9 && state.time >= 9) {
+    setScope(9);
+    rebuild();
+  }
+  returnScope = null;
   request();
 }
 function select(e) {
@@ -294,34 +363,44 @@ function select(e) {
   else focus(e);
 }
 function search() {
-  const plain = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const plain = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’‘]/g, "'").toLowerCase();
   const term = plain($('search').value.trim());
-  const found = book.events.filter((e) =>
-    !e.cut &&
-    (!term
-      ? e.round === 9
-      : /^\d+$/.test(term)
-      ? +term === e.number
-      : plain((e.person?.name ?? '') + ' ' + (e.forms ?? e.word) + ' ' + (e.given ?? '')).includes(
-        term,
-      ))
-  );
+  const number = term.match(/^#?(\d+)$/);
+  const round = term.match(/^r(?:ound)?\s*(\d+)$/);
+  const found = book.events.filter((e) => {
+    if (e.cut) return false;
+    if (!term) return e.round === 9;
+    if (number) return +number[1] === e.number;
+    if (round) return +round[1] === e.round;
+    return [e.person?.name, e.forms ?? e.word, e.given].some((s) => s && plain(s).includes(term));
+  });
+  $('matchCount').textContent = (term ? '' : 'Round 9 · ') +
+    (found.length ? found.length + (found.length === 1 ? ' turn' : ' turns') : 'No match');
   const rows = found.map((e) => {
     const b = create('button', '');
-    b.append(
-      create('em', e.word),
-      create('span', e.person ? e.person.name + ' · R' + e.round : 'Written'),
-    );
+    const entry = create('em', e.word);
+    if (e.given && e.given !== e.word) entry.append(create('small', (e.correct ? '✓ ' : '× ') + e.given));
+    if (e.forms && e.forms !== e.word) {
+      entry.append(create('small', e.forms.split(', ').filter((w) => w !== e.word).join(', ')));
+    }
+    b.append(entry, create('span', e.person ? e.person.name + ' · #' + e.number + ' · R' + e.round : 'Written'));
     b.onclick = () => {
       $('drawer').close();
-      restore();
-      focus(e);
+      follow(e);
     };
     return b;
   });
-  $('matches').replaceChildren(...(rows.length ? rows : [create('p', 'No match')]));
+  $('matches').replaceChildren(...rows);
+  $('matches').scrollTop = 0;
 }
 $('search').oninput = search;
+$('search').onkeydown = (e) => {
+  if (e.isComposing) return;
+  const first = $('matches').querySelector('button');
+  if (e.key === 'Enter') first?.click();
+  if (e.key === 'ArrowDown') first?.focus();
+};
 $('find').onclick = () => {
   play(0);
   $('search').value = '';
@@ -330,7 +409,7 @@ $('find').onclick = () => {
   $('search').focus();
 };
 $('credit').onclick = () => {
-  play(0);
+  if (!exploring) play(0);
   $('sources').showModal();
 };
 for (const d of document.querySelectorAll('dialog')) {
@@ -343,15 +422,32 @@ for (const d of document.querySelectorAll('dialog')) {
     ) d.close();
   };
 }
-$('word').onclick = $('who').onclick = () => select(state.event);
+$('word').onclick = $('who').onclick = () => select(book.at(state.time));
 $('home').onclick = reset;
-$('time').oninput = (e) => seek(+e.target.value);
+$('time').oninput = (e) => {
+  const t = +e.target.value;
+  const turns = state.selected?.person.turns;
+  if (turns) focus(turns[clamp(Math.floor(t) - turns[0].round, 0, turns.length - 1)]);
+  else seek(t);
+};
+$('time').onkeydown = (e) => {
+  const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 1, ArrowDown: -1 }[e.key];
+  if (!delta || !book || e.altKey || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  step(delta);
+};
 $('play').onclick = () => play(state.dir ? 0 : 1);
 $('back').onclick = () => play(state.dir < 0 ? 0 : -1);
+$('previous').onclick = () => step(-1);
 $('next').onclick = () => step(1);
 function chooseMode(mode) {
   preferredMode = mode;
   if (mode === 'watch' && state.selected) releaseSpeller();
+  if (state.whole) {
+    state.whole = false;
+    glance = null;
+    request();
+  }
   if (state.mode === mode) return;
   state.mode = mode;
   if (!state.selected && !state.event?.cut) state.clock = null;
@@ -364,13 +460,20 @@ $('still').onclick = () => {
   play(0);
   state.clock = null;
   state.whole = !state.whole;
-  state.selected = null;
+  if (state.whole) {
+    glance = state.selected;
+    state.selected = null;
+  } else {
+    state.selected = glance;
+    glance = null;
+  }
   request();
 };
 for (const [id, start] of [['whole', 1], ['finals', 9]]) {
   $(id).onclick = () => {
+    if (start === state.start && !state.selected && !state.assignment.size && !state.whole) return;
     state.assignment.clear();
-    state.selected = null;
+    state.selected = glance = returnScope = null;
     if (!state.whole) state.time = state.dir < 0 ? 21 : start;
     setScope(start);
     state.time = Math.max(start, state.time);
@@ -378,27 +481,28 @@ for (const [id, start] of [['whole', 1], ['finals', 9]]) {
     reset();
   };
 }
-$('restore').onclick = restore;
+$('restore').onclick = () => {
+  restore();
+  deals.original();
+  requestAnimationFrame(() => $('word').focus({ preventScroll: true }));
+};
 function showDeals(value) {
-  play(0);
-  state.selected = null;
-  state.clock = null;
+  // Browsing the fan suspends the hoop. Only "On hoop" imports a deal.
   exploring = value;
   canvas.style.mixBlendMode = value ? 'screen' : 'normal';
-  pressed('deals', value);
+  $('deals').textContent = value ? 'Back to hoop' : '40,320 deals';
+  $('deals').setAttribute('aria-expanded', String(value));
   for (const id of ['current', 'streak', 'controls', 'find']) $(id).hidden = value;
   $('permutations').hidden = !value;
-  canvas.setAttribute(
-    'aria-label',
-    value
-      ? 'Eight fans grouped by the first word. Drag to turn or tap a deal.'
-      : 'Drag to turn. Pinch or scroll to zoom. Double tap to reset. Tap a word to follow its speller.',
-  );
-  $('guide').textContent = value ? 'First word · Tap a fan' : 'Drag to turn · Tap a word';
+  $('finale').hidden = true;
+  $('drawing').textContent = value
+    ? 'Eight fans grouped by first word. Select a label to swap that word into first place. Select a tip for a deal.'
+    : hoopDescription;
+  $('guide').textContent = value ? 'Tap a label to swap the first word' : '';
   if (value) {
     deals ??= fan(canvas, book, (order) => {
       navigate('');
-      setScope(9);
+      state.selected = null;
       state.assignment.clear();
       const original = book.rounds[20];
       order.forEach((w, i) => {
@@ -406,11 +510,12 @@ function showDeals(value) {
       });
       rebuild();
       seek(20 + Math.max(0, order.findIndex((w, i) => w !== i)) / 8);
+      requestAnimationFrame(() => $(state.assignment.size ? 'restore' : 'word').focus({ preventScroll: true }));
     });
     deals.open(state.assignment);
   } else {
-    state.assignment.clear();
-    rebuild();
+    prev = '';
+    request();
   }
 }
 // Switching drawings preserves the clock and any deal brought back from Round 20.
@@ -419,28 +524,23 @@ function showView() {
   const letters = location.hash === '#slip', fanOpen = location.hash === '#deals';
   const roots = location.hash === '#roots';
   const returning = $('hoop').hidden;
+  fingers.clear();
+  lastTap = null;
   $('roots').hidden = !roots;
   pressed('branch', roots);
   $('hoop').hidden = letters || roots;
   $('slip').hidden = !letters;
-  $('subject').textContent = letters ? 'Rounds 9–20' : 'Scripps National Spelling Bee';
   pressed('letters', letters);
   pressed('history', !letters && !fanOpen && !roots);
   const title = roots ? 'branch' : letters ? 'letters' : fanOpen ? 'deals' : 'history';
-  document.title = $(title).textContent + ' · The Unbabelable Eight';
+  document.title = (fanOpen ? '40,320 deals' : $(title).textContent) + ' · The Unbabelable Eight';
   then = null;
   if (roots) {
-    fingers.clear();
-    walk ??= rootView(book, (event) => {
-      navigate('');
-      restore();
-      focus(event);
-    });
+    walk ??= rootView(book, follow);
     walk.show();
   } else if (letters) {
-    fingers.clear();
     if (!slipReady) {
-      slip(book);
+      slip(book, follow);
       slipReady = true;
     }
   } else {
@@ -459,22 +559,45 @@ $('letters').onclick = () => navigate('#slip');
 $('deals').onclick = () => navigate(exploring ? '' : '#deals');
 window.addEventListener('popstate', showView);
 const fingers = new Map();
-let moved = false, lastTap = 0;
+let moved = false, lastTap;
+function wordAt(e, labelsOnly = false) {
+  if (!scene || exploring) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const label = scene.labels.find(({ rect: [l, t, r, b] }) =>
+    x >= l - 4 && x <= r + 4 && y >= t - 5 && y <= b + 5
+  );
+  if (label || labelsOnly) return label?.e;
+  let radius = 15, turn;
+  for (const p of scene.hit) {
+    const d = Math.hypot(x - p.x, y - p.y);
+    if (d < radius) {
+      radius = d;
+      turn = p.e;
+    }
+  }
+  return turn;
+}
 canvas.onpointerdown = (e) => {
+  if (e.button !== 0 || fingers.size >= 2) return;
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, [e.clientX, e.clientY]);
   moved = fingers.size > 1;
 };
 canvas.onpointermove = (e) => {
   const f = fingers.get(e.pointerId);
-  if (!f) return;
+  if (!f) {
+    if (e.pointerType === 'mouse') canvas.style.cursor = wordAt(e, true) ? 'pointer' : '';
+    return;
+  }
   const dx = e.clientX - f[0], dy = e.clientY - f[1];
   if (!moved && Math.hypot(dx, dy) < 4) return;
   moved = true;
-  play(0);
+  lastTap = null;
+  if (!exploring) play(0);
   if (fingers.size === 1) {
     if (exploring) deals.spin(dx, dy);
-    else state.rows = turn(state.rows, dy * .007, dx * .007);
+    else state.rows = turn(state.rows, dx * .007, -dy * .007);
   } else {
     const p = Array.from(fingers.values()).find((x) => x !== f);
     const k = Math.hypot(e.clientX - p[0], e.clientY - p[1]) /
@@ -485,41 +608,52 @@ canvas.onpointermove = (e) => {
   fingers.set(e.pointerId, [e.clientX, e.clientY]);
   request();
 };
-canvas.onpointercancel = (e) => {
-  fingers.delete(e.pointerId);
-  moved = true;
+canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
+  if (fingers.delete(e.pointerId)) moved = true;
 };
 canvas.onpointerup = (e) => {
-  fingers.delete(e.pointerId);
-  if (moved || !scene) return;
+  if (!fingers.delete(e.pointerId) || moved) return;
   const { clientX: x, clientY: y } = e;
-  if (exploring) {
-    deals.pick(x, y);
+  if (lastTap && e.timeStamp - lastTap.timeStamp < 330 &&
+    Math.hypot(x - lastTap.clientX, y - lastTap.clientY) < 24) {
+    lastTap = null;
+    reset();
     return;
   }
-  const label = scene.labels.find(({ rect: [l, t, r, b] }) =>
-    x >= l - 4 && x <= r + 4 && y >= t - 5 && y <= b + 5
-  );
-  const near =
-    scene.hit.map((p) => ({ ...p, dist: Math.hypot(x - p.x, y - p.y) })).sort((a, b) =>
-      a.dist - b.dist
-    )[0];
-  const point = label ?? (near?.dist < 15 ? near : null);
-  if (point) select(point.e);
-  else if (performance.now() - lastTap < 330) reset();
+  lastTap = e;
+  if (exploring) return deals.pick(x, y);
+  const point = wordAt(e);
+  if (point) select(point);
   else if (state.selected) releaseSpeller();
-  lastTap = performance.now();
 };
+function scale(k) {
+  if (exploring) return deals.scale(k);
+  play(0);
+  state.zoom = clamp(state.zoom * k, .38, 5);
+  request();
+}
 canvas.onwheel = (e) => {
   e.preventDefault();
-  if (exploring) {
-    deals.scale(Math.exp(-e.deltaY * .0015));
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? state.h : 1;
+  scale(Math.exp(-clamp(e.deltaY * unit * .0015, -.6, .6)));
+};
+// Safari trackpads send gestures. Touchscreen pinches already have two pointers.
+let pinch;
+canvas.addEventListener('gesturestart', (e) => { e.preventDefault(); pinch = e.scale; });
+canvas.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  if (!fingers.size && pinch && e.scale > 0) scale(e.scale / pinch);
+  pinch = e.scale;
+});
+window.addEventListener('keydown', (e) => {
+  if (!book || $('hoop').hidden || document.querySelector('dialog[open]') ||
+    e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.isComposing) return;
+  if (e.key === 'Escape' && state.selected && !exploring) {
+    releaseSpeller();
+    canvas.focus({ preventScroll: true });
     return;
   }
-  state.zoom = clamp(state.zoom * Math.exp(-e.deltaY * .0015), .38, 5);
-  request();
-};
-canvas.onkeydown = (e) => {
+  if (e.target !== canvas && e.target !== document.body) return;
   if (e.key === ' ' && !exploring) $('play').click();
   else if (e.key === 'Home') reset();
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') step(e.key === 'ArrowLeft' ? -1 : 1);
@@ -529,19 +663,33 @@ canvas.onkeydown = (e) => {
     request();
   } else return;
   e.preventDefault();
-};
+});
 document.addEventListener('visibilitychange', () => {
   then = null;
   if (!document.hidden) request();
 });
-window.addEventListener('resize', resize);
-fetch('/bee/record.json').then((r) => r.json()).then((data) => {
-  book = score(data);
-  resize();
-  rebuild();
-  showView();
-  document.querySelector('main').classList.add('ready');
-}).catch((err) => {
-  $('word').textContent = 'Record unavailable';
-  console.error(err);
+still.addEventListener('change', () => {
+  if (still.matches) play(0);
 });
+window.addEventListener('resize', resize);
+async function loadRecord() {
+  $('retry').hidden = true;
+  $('loadMessage').textContent = 'Loading the rounds…';
+  try {
+    const response = await fetch('/bee/record.json');
+    if (!response.ok) throw new Error('Round record unavailable (' + response.status + ')');
+    book = score(await response.json());
+    champions();
+    resize();
+    rebuild();
+    showView();
+    document.querySelector('main').classList.add('ready');
+  } catch (err) {
+    book = null;
+    $('loadMessage').textContent = 'The round record couldn’t load.';
+    $('retry').hidden = false;
+    console.error(err);
+  }
+}
+$('retry').onclick = loadRecord;
+loadRecord();

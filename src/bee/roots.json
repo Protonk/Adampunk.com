@@ -1,5 +1,5 @@
 {
-  "scope": "One illustrative sense per word. Joins describe selected historical elements, not a full analysis, an official definition or what a speller knew. The letter spans are visual cues. An echo has no root edge.",
+  "scope": "Each word has one illustrative sense. A join traces a shared historical element. A trailing hyphen marks a stem. An echo shares only letters.",
   "roots": {
     "grand": ["Latin", "grandis", "great"],
     "loqu": ["Latin", "loquī", "to speak"],
@@ -36,8 +36,8 @@
       "route":"From ventriloquy. Late Latin ventriloquus pairs belly with speak.",
       "sources":["https://www.etymonline.com/word/ventriloquism","https://www.etymonline.com/word/ventriloquy"]},
     {"turn":1387,"word":"pendeloque","sense":"a jewel that hangs from an earring","parts":{"pend":"pend"},"echo":{"loqu":"loqu"},
-      "route":"French pendeloque goes back through pendeloche and pendeler to pendre, to hang. Breloque may have influenced the ending. The four letters loqu cross a gap here.",
-      "sources":["https://www.cnrtl.fr/etymologie/pendeloque","https://www.cnrtl.fr/etymologie/pendre","https://www.dictionnaire-academie.fr/article/A9P1319"]},
+      "route":"French pendeloque goes back through pendeloche and pendeler to pendre, to hang. Webster traces French pendre to Latin pendere (PENDANT, lines 615,431–615,433 in Project Gutenberg 29765). Breloque may have influenced the ending. The four letters loqu cross a gap here.",
+      "sources":["https://www.gutenberg.org/cache/epub/29765/pg29765.txt","https://www.cnrtl.fr/etymologie/pendeloque","https://www.cnrtl.fr/etymologie/pendre","https://www.dictionnaire-academie.fr/article/A9P1319"]},
     {"turn":996,"word":"appendix","sense":"an addition at the end of a book","parts":{"pend":"pend"},
       "route":"Latin appendix, an attachment, from appendere, to hang something on.",
       "sources":["https://www.etymonline.com/word/appendix"]},

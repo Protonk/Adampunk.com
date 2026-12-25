@@ -34,6 +34,7 @@ for i, line in enumerate(lines):
         hit = {'line': i+1, 'head': line, 'etymologyLabel': 'Etym:' in intro}
         if tag:
             hit['part'] = pos[tag[1]]
+            hit['label'] = tag[1] + '.'
         hits.setdefault(form, []).append(hit)
 output = {
     'source': 'Webster’s Unabridged Dictionary · Project Gutenberg 29765 · 2025-07-06',

@@ -15,7 +15,7 @@ const link = (url, label) => {
   return a;
 };
 const format = (n) => n.toLocaleString('en-US');
-const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const plain = (s) => s.replace(/[‘’]/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const palettes = ['#9adddf', '#ffda92', '#e4b5ed', '#a5dfb8'];
 const offsets = [
   [-.08, .06, .19, .01, -.06, .02, -.14],
@@ -27,7 +27,7 @@ const labels = new Map([
   ['www.etymonline.com', 'Etymonline'], ['www.merriam-webster.com', 'Merriam-Webster'],
   ['www.cnrtl.fr', 'CNRTL'], ['www.dictionnaire-academie.fr', 'Académie française'],
   ['www.ahdictionary.com', 'American Heritage'], ['ielc.libguides.com', 'San Diego Zoo'],
-  ['academic.oup.com', 'Mammalian Species'],
+  ['academic.oup.com', 'Mammalian Species'], ['www.gutenberg.org', 'Webster · plain text'],
 ]);
 
 // No inferred joins. A repeated string is paint, never evidence of descent.
@@ -39,6 +39,10 @@ export function rootView(book, follow) {
     ...w, i, list: w.turns.map((n) => entries.get(n)),
   }));
   const palette = new Map();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const announcement = node('span', '', 'walkAnnouncement');
+  announcement.setAttribute('role', 'status');
+  $('specimen').append(announcement);
   const braid = $('braid');
   let route, pos, rows, current, dictionary, direction = 1;
   const button = (text, click, cls) => {
@@ -51,7 +55,7 @@ export function rootView(book, follow) {
     span.style.color = palette.get(key);
     return span;
   };
-  function spell(entry) {
+  function spell(entry, interactive = false) {
     const word = node('span', null, 'spelling');
     const pieces = { ...entry.parts, ...entry.echo };
     const spans = Object.entries(pieces).map(([key, part]) => ({
@@ -59,7 +63,17 @@ export function rootView(book, follow) {
     })).sort((a,b) => a.at - b.at);
     let at = 0;
     for (const s of spans) {
-      const span = mark(s.key, s.part);
+      const followable = interactive && entry.parts[s.key];
+      const span = followable ? node('button',s.part) : mark(s.key,s.part);
+      if (followable) {
+        span.style.color = palette.get(s.key);
+        span.setAttribute('aria-label', s.part + ' · Follow to ' + route.list[neighbor(s.key)].word);
+        span.onclick = () => {
+          const keyboard = span.matches(':focus-visible');
+          followRoot(s.key);
+          if (keyboard) $('lemma').querySelector('[data-root="' + s.key + '"]')?.focus();
+        };
+      }
       span.dataset.root = s.key;
       if (entry.echo?.[s.key]) span.className = 'echo';
       word.append(entry.word.slice(at, s.at), span);
@@ -79,20 +93,34 @@ export function rootView(book, follow) {
       }
     }
     rows = w.list.map((e, i) => {
-      const b = button('', (ev) => {
-        const key = ev.target.dataset.root;
-        if (pos === i && current.parts[key]) followRoot(key);
-        else choose(i);
-      }, 'stop');
+      const b = button('', () => choose(i), 'stop');
       b.append(spell(e));
-      b.setAttribute('aria-label', e.word + ', round ' + turns.get(e.turn).round);
+      b.setAttribute('aria-label', e.word + ', round ' + turns.get(e.turn).round + (e.echo ? ', Letter echo' : ''));
       if (e.echo) b.append(node('span', 'Letter echo', 'echoLabel'));
       return b;
     });
     $('stops').replaceChildren(...rows);
     Array.from($('walks').children).forEach((b,i) => b.setAttribute('aria-pressed', String(w.i===i)));
+    // Keep each control in place through the walk, including words with
+    // two derivations. Let the browser account for wrapping and font changes.
+    const senseSpace = node('span', null, 'walkReserve');
+    senseSpace.setAttribute('aria-hidden','true');
+    const reserve = node('div', null, 'walkReserve');
+    reserve.setAttribute('aria-hidden', 'true');
+    for (const entry of route.list) {
+      senseSpace.append(node('span', entry.sense));
+      const sample = node('div', null, 'originSample');
+      for (const key of Object.keys(entry.parts)) {
+        const [lang, root, gloss] = data.roots[key];
+        sample.append(derivation(key,lang,root,gloss,'↓'));
+      }
+      addNotes(sample,entry);
+      reserve.append(sample);
+    }
+    $('sense').replaceChildren(senseSpace,node('span'));
+    $('origins').replaceChildren(reserve);
     choose(w.turns.indexOf(turn));
-    draw(true);
+    draw(!motion.matches);
   }
   // Continue along one thread. At its end a second tap retraces it.
   // In particular, loqu in ventriloquism cannot lead to pendeloque.
@@ -106,41 +134,54 @@ export function rootView(book, follow) {
     const next = neighbor(key);
     if (next !== pos) choose(next);
   }
+  function derivation(key,lang,root,gloss,arrow) {
+    const group = node('button',null,'derivation');
+    group.append(node('small',lang), ' ', mark(key,root), ' '+gloss+' '+arrow);
+    return group;
+  }
+  function addNotes(target, entry) {
+    if (entry.echo) target.append(node('span','loqu · letters only','echoNote'));
+    if (entry.via) target.append(node('span',entry.via,'echoNote'));
+  }
   function choose(i) {
     if (i !== pos && pos != null) direction = Math.sign(i-pos);
     pos = i;
     current = route.list[i];
     const e = turns.get(current.turn);
     rows.forEach((b,j) => b.setAttribute('aria-pressed', String(i===j)));
-    $('upRoot').disabled = !i;
-    $('downRoot').disabled = i === rows.length - 1;
-    $('returnTurn').textContent = 'Round ' + e.round + '  ·  ' + e.person.name + '  ↗';
+    $('upRoot').setAttribute('aria-disabled', String(i === 0));
+    $('downRoot').setAttribute('aria-disabled', String(i === rows.length - 1));
+    $('returnTurn').textContent = 'Round ' + e.round + ' · ' + e.person.name + ' →';
+    $('returnTurn').setAttribute('aria-label', 'Round ' + e.round + ' · Follow ' + e.person.name + ' on the hoop');
     $('returnTurn').onclick = () => follow(e);
-    $('lemma').replaceChildren(spell(current));
-    $('lemma').style.setProperty('--length', Math.max(8, e.word.length));
-    $('sense').textContent = current.sense;
+    $('lemma').replaceChildren(spell(current,true));
+    $('lemma').setAttribute('aria-label', current.word);
+    $('lemma').style.setProperty('--length', Math.max(8, ...route.list.map(item => item.word.length)));
+    $('sense').lastElementChild.textContent = current.sense;
+    announcement.textContent = current.word + ', ' + current.sense;
     const origins = $('origins');
-    origins.replaceChildren();
+    const links = node('div',null,'activeOrigins');
+    origins.querySelector('.activeOrigins')?.remove();
+    origins.append(links);
     for (const key of Object.keys(current.parts)) {
       const [lang, root, gloss] = data.roots[key];
       const next = neighbor(key);
-      const group = button('', () => {
+      const group = derivation(key,lang,root,gloss,next < pos ? '↑' : '↓');
+      group.onclick = () => {
         const keyboard = group.matches(':focus-visible');
         followRoot(key);
         if (keyboard) origins.querySelector('[data-link="'+key+'"]')?.focus();
-      }, 'derivation');
+      };
       group.dataset.link = key;
       group.setAttribute('aria-label', lang+' '+root+', '+gloss+'. Follow to '+route.list[next].word);
-      group.append(node('small',lang), ' ', mark(key,root), ' '+gloss, next < pos ? ' ↑' : ' ↓');
-      origins.append(group);
+      links.append(group);
     }
-    if (current.echo) origins.append(node('span','loqu · letters only','echoNote'));
-    if (current.via) origins.append(node('span',current.via,'echoNote'));
+    addNotes(links,current);
     const reply = $('response');
     reply.className = e.correct ? 'right' : 'miss';
     reply.textContent = e.correct
-      ? (e.round === 20 ? '✓  Co-champion' : e.person.outcome === 'cut' && e.round === 3 ? '✓  Correct · below cutoff' : '✓  Correct')
-      : '×  ' + (e.given || 'Spelling unrecorded');
+      ? (e.round === 20 ? '✓ Co-champion' : e.person.outcome === 'cut' && e.round === 3 ? '✓ Correct · below cutoff' : '✓ Correct')
+      : '× ' + (e.given || 'Spelling unrecorded');
     emphasize();
   }
   // Each strip spans the two root marks. The curves sample the WIDTH of
@@ -204,16 +245,32 @@ export function rootView(book, follow) {
       return link(url, labels.get(hostname) + suffix);
     });
     const e = turns.get(current.turn);
-    $('citations').replaceChildren(node('p', current.route), ...links,
+    $('citations').replaceChildren(node('p', current.route), node('p', data.scope), ...links,
       link('https://www.thesesquipedalian.com/index.php/download_file/view_inline/109#page='+e.page,
         'Scripps · page '+e.page),
-      node('p','One dictionary sense is shown. The round sheet records the spelling, not the definition read aloud.'));
+      node('p','If the sheet opens at the beginning, go to PDF page '+e.page+'.'));
+
     $('origin').showModal();
   }
   const list = Array.from(events).sort((a,b)=>a.word.localeCompare(b.word,'en'));
+  // Add late Webster notes in place. Neither a new page of results nor its
+  // focused button should disappear because the dictionary finished loading.
+  function annotate(row, e) {
+    const notes = e.forms.split(', ').flatMap((form) => {
+      const records = dictionary?.headwords[form.toLowerCase()];
+      if (!records) return [];
+      return records.map(r => (e.forms.includes(', ')?form+' · ':'') +
+        (r.label ? r.label+' · ' : '') + 'line '+format(r.line));
+    });
+    if (notes.length) row.append(node('small','Webster · '+notes.join(' / '),'indexNote'));
+  }
   function search() {
     const term = plain($('rootSearch').value.trim());
+    const number = /^#?\d+$/.test(term) ? Number(term.replace('#','')) : null;
+    const round = term.match(/^(?:r|round)\s*(\d+)$/);
     const hits = list.filter((e)=>{
+      if (number !== null) return number === e.number;
+      if (round) return +round[1] === e.round;
       const entry = entries.get(e.turn);
       const parts = Object.keys(entry?.parts || {}).flatMap((k) => data.roots[k]);
       return plain([e.forms,e.person.name,e.given,...parts].join(' ')).includes(term);
@@ -221,55 +278,76 @@ export function rootView(book, follow) {
     const results = $('rootResults');
     results.replaceChildren();
     results.scrollTop = 0;
-    $('rootCount').textContent = format(hits.length) + (hits.length===1?' turn':' turns') + ' · ' +
+    $('rootCount').textContent = !hits.length ? 'No match' : format(hits.length) + (hits.length===1?' turn':' turns') + ' · ' +
       format(hits.filter(e=>entries.has(e.turn)).length) + ' on walks';
     let offset = 0;
     function more() {
       for (const e of hits.slice(offset,offset+60)) {
         const line = node('div',null,'wordLine');
         const row = button('', () => { $('lexicon').close(); follow(e); });
-        row.append(node('em',e.forms),node('small','R'+e.round+' · '+e.person.name+' ↗'));
-        const notes = e.forms.split(', ').flatMap((form) => {
-          const records = dictionary?.headwords[form.toLowerCase()];
-          if (!records) return [];
-          const tags = [...new Set(records.map((r)=>r.part).filter(Boolean))].join(', ');
-          return [(e.forms.includes(', ')?form+' · ':'') + (tags ? tags+' · ':'')+'ℓ '+records.map(r=>r.line).join(', ')];
-        });
-        if (notes.length) row.append(node('small',notes.join(' / '),'indexNote'));
+        row.append(node('em',e.forms),node('small','R'+e.round+' · '+e.person.name+' · #'+e.number+' →'));
+        row.dataset.turn = e.turn;
+        if (e.given && e.given !== e.word) row.append(node('small',(e.correct ? 'Accepted ' : 'Spelled ')+e.given));
+        if (dictionary) annotate(row,e);
         line.append(row);
         const w = walks.find(w=>w.turns.includes(e.turn));
-        if (w) line.append(button('Walk →', () => { $('lexicon').close(); open(w,e.turn); }, 'toWalk'));
+        if (w) {
+          const walk = button('Walk →', () => {
+            $('lexicon').close();
+            open(w,e.turn);
+            rows[pos].focus();
+          }, 'toWalk');
+          walk.setAttribute('aria-label', 'Walk to '+e.word+' · '+w.name);
+          line.append(walk);
+        }
         results.append(line);
       }
       offset+=60;
       if (offset < hits.length) {
-        const next = button('Show more', () => {next.remove(); more()});
+        const next = button('Show more', () => {
+          const start = results.children.length - 1;
+          next.remove();
+          more();
+          results.children[start].firstElementChild.focus();
+        });
         results.append(next);
       }
     }
     more();
   }
+  let pending;
   async function showIndex() {
     $('rootSearch').value = '';
     $('lexicon').showModal();
     $('rootSearch').focus();
     search();
+    if (dictionary || pending) return;
+    $('coverage').textContent = 'Loading Webster’s headwords…';
     try {
-      dictionary ??= await fetch('/bee/webster.json').then((r) => r.json());
-      $('coverage').replaceChildren(link(dictionary.url, 'Webster’s Unabridged'),
-        'Matching headwords only. Parts of speech are machine-read. ℓ marks the source line.');
-      search();
+      pending = fetch('/bee/webster.json').then((r) => {
+        if (!r.ok) throw new Error('Webster index unavailable');
+        return r.json();
+      });
+      dictionary = await pending;
+      $('coverage').replaceChildren(link(dictionary.url, dictionary.source),
+        'Headwords only. Abbreviations follow the printed headers. In koftgari and vibratiuncle, “a.” precedes a noun-like definition. Lines include the preamble.',
+        link(dictionary.text, 'Plain text'));
+      const results = $('rootResults');
+      const top = results.scrollTop;
+      const visible = Array.from(results.querySelectorAll('[data-turn]')).find(
+        row => row.getBoundingClientRect().bottom > results.getBoundingClientRect().top);
+      const anchor = visible?.offsetTop;
+      for (const row of results.querySelectorAll('[data-turn]')) annotate(row, turns.get(+row.dataset.turn));
+      if (visible) results.scrollTop = top + visible.offsetTop - anchor;
     } catch {
       $('coverage').textContent = 'Dictionary index unavailable. Bee turns are still searchable.';
+    } finally {
+      pending = null;
     }
   }
   $('walks').replaceChildren(...walks.map((w)=>button(w.name,()=>open(w))));
-  $('lemma').onclick = (ev) => {
-    const key = ev.target.dataset.root;
-    if (current.parts[key]) followRoot(key);
-  };
-  $('upRoot').onclick = () => choose(pos-1);
-  $('downRoot').onclick = () => choose(pos+1);
+  $('upRoot').onclick = () => { if (pos > 0) choose(pos-1); };
+  $('downRoot').onclick = () => { if (pos+1 < rows.length) choose(pos+1); };
   $('evidence').onclick = history;
   $('openIndex').onclick = showIndex;
   $('rootSearch').oninput = search;

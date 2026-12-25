@@ -142,6 +142,25 @@ test('the eight fans have 40,320 distinct tips grouped by the first assignment',
   });
 });
 
+test('an imported final deal keeps the camera on the recorded seats in both views', () => {
+  const final = book.rounds[20];
+  for (const start of [1, 9]) {
+    const history = shape(book, start, new Map());
+    for (const rank of [1, 5040, 40319]) {
+      const order = deal(rank);
+      const moved = order.flatMap((w, i) => w === i ? [] : [[final[i], final[w]]]);
+      const preview = shape(book, start, new Map(moved));
+      assert.deepEqual(preview.crown, history.crown);
+      for (const [i, p] of preview.rim.at(-1).entries()) {
+        assert.deepEqual(p.recorded ?? p.xyz, history.rim.at(-1)[i].xyz);
+        assert.equal(p.e, final[i]);
+        assert.equal(p.card, final[order[i]]);
+        assert.ok(!p.arc && !p.fringe);
+      }
+    }
+  }
+});
+
 test('resuming from either endpoint runs inward, even with a zero-time first frame', () => {
   for (const start of [1, 9]) {
     for (const dir of [1, -1]) {

@@ -12,7 +12,7 @@ export function opening(phone) {
 export function shape(book, start, assignment) {
   const roster = book.rounds[start === 9 ? 9 : 2],
     slots = new Map(roster.map((e, i) => [e.number, i]));
-  const points = [], lines = [], rim = [], posts = [];
+  const points = [], lines = [], rim = [], posts = [], crown = [];
   const first = start === 9 ? 9 : 2, full = first === 2;
   const changed = assignment.keys().next().value?.round ?? 21;
   const height = (r) => full ? -2.97 + 5.94 * (r - 1) / 19 : -2.64 + 5.28 * (r - 9) / 11;
@@ -31,6 +31,7 @@ export function shape(book, start, assignment) {
       const radius = 1.02 + .033 * len;
       const z = height(r);
       const p = { e, card, slot, az, z, radius, phase, xyz: pos(az, z, radius) };
+      if (card !== e) p.recorded = pos(az, z, 1.02 + .033 * Array.from(e.word).length);
       const last = points[points.length - 1];
       // An uninterrupted strand follows speaking order across the seam
       // between rounds. No crossing over a missing or reassigned outcome.
@@ -50,18 +51,23 @@ export function shape(book, start, assignment) {
           );
         }
       }
-      if (r === 20 && changed === 21) {
-        p.fringe = Array.from({ length: len }, (_, i) => {
-          const f = (i + .5) / len - .5;
+      if (r === 20) {
+        // Always frame the recorded crown, even when a deal removes the
+        // eight fringes from the drawing. Restore then keeps the same lens.
+        const original = Array.from(e.word).length;
+        const fringe = Array.from({ length: original }, (_, i) => {
+          const f = (i + .5) / original - .5;
           return Array.from({ length: 11 }, (_, j) => {
             const u = j / 10;
             return pos(
               az + u * (.12 + f * .34),
               z + u * (.53 + .23 * cos(f * 5)),
-              radius + .08 * u + .21 * f * u * u,
+              1.02 + .033 * original + .08 * u + .21 * f * u * u,
             );
           });
         });
+        crown.push({ e, fringe });
+        if (changed === 21) p.fringe = fringe;
       }
       ring.push(p);
       points.push(p);
@@ -136,6 +142,7 @@ export function shape(book, start, assignment) {
     full,
     slots,
     written,
+    crown,
     posts,
     changed,
     lastMiss: book.events.length - 1 - finalStreak,
@@ -147,14 +154,16 @@ export function draw(ctx, model, state) {
   const focus = selected?.person;
   // Watch carries the moving point and the run across the field, without
   // promoting each passing word to a new label or a pulsing ring.
-  const featured = whole || state.watching ? null : event;
+  const featured = whole || state.watching || state.finished ? null : event;
   const hit = [], labels = [];
   const [a, b, c] = rows;
   const dot = (v, r) => v[0] * r[0] + v[1] * r[1] + v[2] * r[2];
   // Fit the anchored histories, including their empty seats and the
   // unfinished threads. Keep this framing independent of the current turn.
-  const short = h < 540, top = (short ? 49 : phone ? 126 : 91) + state.topInset;
-  const floor = h - (short ? 102 : phone ? (selected ? 285 : 258) : 164) - state.bottomInset;
+  const short = h < 540 && !phone;
+  const compact = phone && h <= 610;
+  const top = (short ? 53 : compact ? 91 : phone ? 126 : 91) + state.topInset;
+  const floor = h - (short ? 110 : state.finished && phone ? (compact ? 250 : 265) : compact ? (selected ? 265 : 239) : phone ? (selected ? 285 : 258) : 164) - state.bottomInset;
   const left = phone ? 16 : w * .283, right = phone ? w - 16 : w * .953;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   function bound(v) {
@@ -167,8 +176,11 @@ export function draw(ctx, model, state) {
   for (const { arc } of written) if (!focus) bound(arc[4]);
   for (const p of points) {
     if (focus && p.e.person !== focus) continue;
-    bound(p.xyz);
-    if (p.fringe) { for (const thread of p.fringe) bound(thread[10]); }
+    // Use the printed distances for the camera as well as the crown.
+    bound(p.recorded ?? p.xyz);
+  }
+  for (const { e, fringe } of model.crown) {
+    if (!focus || e.person === focus) for (const thread of fringe) bound(thread[10]);
   }
   for (const line of lines) {
     if (!line.prev && (!focus || line.p.e.person === focus)) bound(line.core[0]);
@@ -185,13 +197,18 @@ export function draw(ctx, model, state) {
   }
   const sc = zoom * min((right - left) / (x1 - x0), max(110, floor - top) / (y1 - y0)) * .968;
   const midX = (left + right - sc * (x0 + x1)) * .5, midY = (top + floor - sc * (y0 + y1)) * .5;
-  const project = (v) => {
+  const project = (v, out = []) => {
     const d = dot(v, c), s = sc * 13 / (13 - d);
-    return [midX + dot(v, a) * s, midY - dot(v, b) * s, d];
+    out[0] = midX + dot(v, a) * s;
+    out[1] = midY - dot(v, b) * s;
+    out[2] = d;
+    return out;
   };
+  // Reuse the projection target on the long preliminary rounds.
+  const tracePoint = [];
   function path(poly, end = poly.length) {
     for (let i = 0; i < end; i++) {
-      const q = project(poly[i]);
+      const q = project(poly[i], tracePoint);
       if (i) ctx.lineTo(q[0], q[1]);
       else ctx.moveTo(q[0], q[1]);
     }
@@ -215,7 +232,9 @@ export function draw(ctx, model, state) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.globalCompositeOperation = 'lighter';
+  const paper = event.prompt && !whole;
+  // Dense preliminaries and the shared test need a ceiling on brightness.
+  ctx.globalCompositeOperation = full ? 'source-over' : 'lighter';
   const muted = (p) => focus && p.e.person !== focus;
   const ahead = (p) => p.e.index > event.index && !whole;
   const pending = (p) => ahead(p) && p.e.round !== model.changed;
@@ -228,9 +247,9 @@ export function draw(ctx, model, state) {
   const progress = (state.time - event.round) * (calls + (event.round === 3 ? 1 : 0)) - event.seat;
   const live = (p) => !assignment.has(p.e);
   for (const p of points) {
-    p.q = project(p.xyz);
+    p.q = project(p.xyz, p.q);
     p.color = !live(p)
-      ? '#a9a5ef'
+      ? '#cbbedc'
       : pending(p)
       ? '#72a4bd'
       : !p.e.correct
@@ -239,12 +258,7 @@ export function draw(ctx, model, state) {
       ? gold
       : ['#79c1f1', '#6edbc6', '#8ba2ef', '#4cbad6'][p.slot % 4];
   }
-  if (focus) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left - 10, top - 5, right - left + 20, max(110, floor - top) + 10);
-    ctx.clip();
-  }
+
   if (!event.prompt || whole) {
     for (const { arc, e } of written) {
       ctx.beginPath();
@@ -308,7 +322,7 @@ export function draw(ctx, model, state) {
         ctx.stroke();
       }
     }
-    if (p.e === event && live(p) && !whole && Number.isFinite(progress)) {
+    if (!state.reduced && p.e === event && live(p) && !whole && Number.isFinite(progress)) {
       const pos = project(core[Math.floor(max(0, min(.999, progress)) * core.length)]);
       circle(...pos.slice(0, 2), 4, pale, .36);
       circle(...pos.slice(0, 2), 1.6, pale, 1);
@@ -325,7 +339,7 @@ export function draw(ctx, model, state) {
   for (const p of points) {
     if (p.arc && wave(p)) {
       ctx.strokeStyle = finalRun ? '#ffb347' : '#c1fff4';
-      const fraction = p.e === event && state.dir && !whole ? max(0, min(1, progress * 1.4)) : 1;
+      const fraction = p.e === event && state.dir && !state.reduced && !whole ? max(0, min(1, progress * 1.4)) : 1;
       const end = 1 + Math.floor((p.arc.length - 1) * fraction);
       ctx.beginPath();
       path(p.arc, end);
@@ -359,7 +373,7 @@ export function draw(ctx, model, state) {
     } else if (
       p.e.round === 3 && p.e.person.outcome === 'cut' && (whole || event.cut || event.round > 3)
     ) {
-      const size = chosen ? 4 : .98;
+      const size = chosen ? 4 : event.cut ? 2.45 : 1.2;
       line([x - size, y - size], [x + size, y + size], '#d2afff', light, chosen ? 2 : 1);
     } else if (!p.e.correct) {
       const k = chosen ? 4.8 : full && p.e.round < 4 ? 1.5 : 3.4;
@@ -388,7 +402,7 @@ export function draw(ctx, model, state) {
         line([x - 5, y + 5], [x + 5, y - 5], rose, 1, 2.1);
       }
       ctx.beginPath();
-      ctx.arc(x, y, 9 + sin(now * .003) * 2, 0, tau);
+      ctx.arc(x, y, state.reduced ? 9 : 9 + sin(now * .003) * 2, 0, tau);
       ctx.strokeStyle = !live(p) ? p.color : p.e.correct ? pale : rose;
       ctx.lineWidth = 1;
       ctx.globalAlpha = .85;
@@ -396,7 +410,23 @@ export function draw(ctx, model, state) {
     }
     if (!muted(p) && x > 0 && x < w && y > 0 && y < h) hit.push({ x, y, e: p.e, d });
   }
-  if (focus) ctx.restore();
+  if (focus) {
+    // Feather the neighbouring threads rather than cutting them off at
+    // a hard rectangular window. Keep the focused lifetime fully visible.
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.globalAlpha = 1;
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      const lo = dx ? left - 8 : top - 4;
+      const hi = dx ? right + 8 : max(top + 110, floor) + 4;
+      const mask = ctx.createLinearGradient(dx * lo, dy * lo, dx * hi, dy * hi);
+      mask.addColorStop(0, 'transparent');
+      mask.addColorStop(.10, 'black');
+      mask.addColorStop(.90, 'black');
+      mask.addColorStop(1, 'transparent');
+      ctx.fillStyle = mask;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
   ctx.globalCompositeOperation = 'source-over';
   // Favour the front of each part of the sculpture, rather than
   // allowing the dense first two rounds to take every label.
@@ -413,16 +443,54 @@ export function draw(ctx, model, state) {
   const boxes = [];
   const intersects = (u, v) =>
     u[0] < v[2] + 6 && v[0] < u[2] + 6 && u[1] < v[3] + 4 && v[1] < u[3] + 4;
+  // At the last stop, give each of the eight final words its own line.
+  // Keep each leader in its half of the field and paint the ink last.
+  if (state.finished && !focus && !assignment.size) {
+    const final = rim.at(-1).slice().sort((u, v) => u.q[0] - v.q[0]);
+    const xMin = phone ? 10 : w * (short ? .47 : .39);
+    const xMax = phone ? w - 10 : right;
+    const middle = (xMin + xMax) / 2;
+    const base = floor - (phone ? 16 : 0);
+    const gap = min(phone ? 29 : 40, max(15, (base - top) / 4));
+    const fs = min(phone ? 16 : 19, gap * .61, (xMax - xMin) / 20);
+    ctx.font = 'italic ' + fs + 'px Georgia,serif';
+    ctx.textBaseline = 'middle';
+    for (const bank of [-1, 1]) {
+      const group = bank < 0 ? final.slice(0, 4) : final.slice(4);
+      let last = top - gap / 2;
+      group.sort((u, v) => u.q[1] - v.q[1]).forEach((p, i) => {
+        const [x, y] = p.q;
+        const width = ctx.measureText(p.card.word).width;
+        const cy = min(base - (3.5 - i) * gap, max(last + gap, y));
+        last = cy;
+        const tx = bank < 0 ? max(xMin, min(middle - width - 6, x - width - 18))
+          : min(xMax - width, max(middle + 6, x + 18));
+        const edge = bank < 0 ? tx + width : tx;
+        line([edge, cy], [x, y], gold, .56, 1);
+        labels.push({ rect: [tx - 2, cy - fs * .65, tx + width + 2, cy + fs * .65], e: p.e });
+      });
+    }
+    for (const { rect, e } of labels) {
+      const [x, y, , bottom] = rect;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(6,16,24,.95)';
+      ctx.lineWidth = 4;
+      ctx.strokeText(e.word, x + 2, (y + bottom) / 2);
+      ctx.fillStyle = pale;
+      ctx.fillText(e.word, x + 2, (y + bottom) / 2);
+    }
+  }
   for (const p of sorted) {
     const [x, y, d] = p.q, active = p.e === featured, chosen = p.e.person === focus;
+    if (paper || state.finished) break;
     if (muted(p) || (!active && !chosen && ahead(p) && p.e.round !== model.changed)) continue;
     if (x < 0 || x > w || y < 0 || y > h) continue;
     if (!active && !chosen && labels.length >= (short ? 6 : phone ? 8 : 20)) break;
     const fs = active
-      ? (phone ? 19 : 24)
+      ? (compact ? 16 : phone ? 19 : short ? 18 : 24)
       : chosen
       ? (phone ? 14 : 18)
-      : max(12, (phone ? 13 : 15) + d * 1.25);
+      : max(12, (phone || short ? 13 : 15) + d * 1.25);
     ctx.font = (active || chosen ? 'italic ' : '') + fs + 'px Georgia,serif';
     const txt = p.card.word, tw = ctx.measureText(txt).width;
     const dir = x < midX ? -1 : 1;
@@ -432,7 +500,7 @@ export function draw(ctx, model, state) {
         rect = [left - 2, cy - fs * .67, left + tw + 2, cy + fs * .67];
       if (
         left < 9 || left + tw > w - 10 || cy < top || cy > floor ||
-        (!phone && left < w * .333 && cy > h * .53) || boxes.some((b) => intersects(b, rect))
+        (!phone && left < w * (short ? .39 : .36) && cy > h * .43) || boxes.some((b) => intersects(b, rect))
       ) continue;
       boxes.push(rect);
       labels.push({ rect, e: p.e });
@@ -449,14 +517,18 @@ export function draw(ctx, model, state) {
         : '#add4df';
       ctx.globalAlpha = chosen || active ? 1 : min(.94, .72 + d * .075);
       ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(6,16,24,.82)';
+      ctx.strokeStyle = 'rgba(6,16,24,.94)';
+      ctx.lineWidth = 4;
       ctx.strokeText(txt, left, cy);
       ctx.fillText(txt, left, cy);
       break;
     }
   }
-  if (event.prompt && !whole) {
+  if (paper) {
+    ctx.fillStyle = '#060d15';
+    ctx.globalAlpha = .88;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     // Face the shared sheet toward the reader. Use arc length, rather
@@ -470,6 +542,10 @@ export function draw(ctx, model, state) {
       circum.push(circum[i - 1] + Math.hypot(u * sin(t), v * cos(t)) * tau / 256);
     }
     const length = circum.at(-1);
+    // Gold tick between the last and first prompts. Use legible numbers
+    // for any word whose arc is too short, keeping the full text in the card.
+    const cx = (left + right) / 2, cy = (top + floor) / 2;
+    line([cx + u - 6, cy], [cx + u + 6, cy], gold, 1, 2);
     for (const { e, angle, span } of written) {
       const theta = angles[circum.findIndex((n) => n >= angle * length)];
       const x = (left + right) / 2 + cos(theta) * u;
@@ -482,9 +558,13 @@ export function draw(ctx, model, state) {
       ctx.translate(x, y);
       const rot = Math.atan2(v * cos(theta), -u * sin(theta)) + (sin(theta) > 0 ? PI : 0);
       ctx.rotate(rot);
-      ctx.fillText(e.word, 0, 0, span * length * .88);
+      const available = span * length * .88;
+      const txt = ctx.measureText(e.word).width * .84 <= available ? e.word : String(e.seat + 1);
+      if (txt !== e.word) ctx.font = '12px Georgia,serif';
+      const width = min(ctx.measureText(txt).width, available);
+      ctx.fillText(txt, 0, 0, available);
       ctx.restore();
-      const width = min(ctx.measureText(e.word).width, span * length * .88);
+
       for (let i = -2; i <= 2; i++) {
         hit.push({ x: x + cos(rot) * width * i / 4, y: y + sin(rot) * width * i / 4, e, d: 10 });
       }
