@@ -1,6 +1,7 @@
 ---
 import '../bee/bee.css';
 import '../bee/slip.css';
+import '../bee/roots.css';
 const title = 'The Unbabelable Eight';
 ---
 <!doctype html>
@@ -24,6 +25,7 @@ const title = 'The Unbabelable Eight';
       <nav aria-label="View">
         <button id="history" aria-controls="hoop" aria-pressed="true">Spellers Take Their Turns</button>
         <button id="letters" aria-controls="slip" aria-pressed="false">Letters Slip into Line</button>
+        <button id="branch" aria-controls="roots" aria-pressed="false">Words Take Root</button>
       </nav>
     </header>
     <section id="hoop" aria-labelledby="history">
@@ -81,6 +83,39 @@ const title = 'The Unbabelable Eight';
         <button class="step" id="later" aria-label="One letter right"><span>→</span></button>
       </section>
     </section>
+    <section id="roots" aria-labelledby="branch" hidden>
+      <div id="walks" role="group" aria-label="Choose a walk"></div>
+      <div id="braid" role="group" aria-label="Follow a thread by choosing a word">
+        <svg id="threads" aria-hidden="true"></svg>
+        <div id="stops"></div>
+      </div>
+      <div id="specimen">
+        <div id="leaf" aria-live="polite" aria-atomic="true">
+          <button id="returnTurn" title="Follow this speller on the hoop"></button>
+          <h2 id="lemma"></h2>
+          <p id="sense"></p>
+          <div id="origins"></div>
+          <p id="response"></p>
+        </div>
+        <div id="rootControls">
+          <button id="upRoot" aria-label="Previous word">↑</button>
+          <button id="downRoot" aria-label="Next word">↓</button>
+          <button id="evidence">Word history</button>
+          <button id="openIndex">Word index</button>
+        </div>
+      </div>
+    </section>
+    <dialog id="origin" aria-labelledby="originTitle">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="originTitle"></h2>
+      <div id="citations"></div>
+    </dialog>
+    <dialog id="lexicon" aria-label="Word index">
+      <div class="head"><input id="rootSearch" type="search" placeholder="Word, name or root" aria-label="Word, name or root" /><button class="close" aria-label="Close">×</button></div>
+      <p id="rootCount"></p>
+      <div id="rootResults"></div>
+      <p id="coverage"></p>
+    </dialog>
     <dialog id="drawer">
       <div class="head"><input id="search" type="search" placeholder="Word, name or number" aria-label="Word, name or number" /><button aria-label="Close" class="close">×</button></div>
       <div id="matches"></div>

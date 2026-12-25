@@ -1,0 +1,255 @@
+/* A line of type per turn, with room between lines for the threads. */
+#roots {
+  align-self: center;
+  justify-self: center;
+  width: min(100%,1480px);
+  height: min(100%,1120px);
+  padding: max(1.7vh,8px) var(--pad) calc(2vh + env(safe-area-inset-bottom));
+  display:grid;
+  grid-template: minmax(0,1fr) auto minmax(0,1fr) / 43% 57%;
+  font-family: -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+#walks {
+  display:flex;
+  grid-area:1/1;
+  align-self:end;
+  gap:clamp(18px,2.6vw,40px);
+  margin-bottom:clamp(15px,5vh,70px);
+}
+#walks button {
+  color:var(--mute);
+  font-size:clamp(14px,1.2vw,18px);
+  min-height:40px;
+  position:relative;
+}
+#walks button:is(:hover,[aria-pressed=true]) {color:var(--gold)}
+#walks button[aria-pressed=true]:after {
+  content:'';
+  position:absolute;
+  bottom:0;
+  width:4px;
+  height:4px;
+  transform:rotate(45deg);
+  left:calc(50% - 2px);
+  background:currentColor;
+}
+#specimen {
+  grid-area:2/1;
+  min-width:0;
+  padding-right:4%;
+}
+#returnTurn {
+  color:var(--mute);
+  font-size:clamp(13px,1.15vw,17px);
+}
+#returnTurn:hover {color:var(--gold)}
+#lemma, .stop {
+  font:italic normal var(--size)/1.22 Georgia,"Times New Roman",serif;
+  letter-spacing:-.042em;
+  white-space:nowrap;
+}
+#lemma {
+  --size:min(90px,6.6vw,calc(67vw / var(--length)));
+  margin:2px 0 7px;
+}
+#sense {
+  font:clamp(17px,1.6vw,24px)/1.25 Georgia,serif;
+  color:#dce4e7;
+}
+#origins {
+  margin:clamp(15px,2.8vh,37px) 0 12px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px 20px;
+  color:#c0d2d9;
+  align-items:baseline;
+  font-size:clamp(13px,1.05vw,16px);
+}
+.derivation {white-space:nowrap}
+.derivation span {font:italic 1.5em/1.1 Georgia,serif;margin-right:.1em}
+.derivation small {
+  font-size:.78em;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--mute);
+  margin-right:.1em;
+}
+.echoNote {font-size:.94em}
+#response {
+  display:flex;
+  align-items:center;
+  height:clamp(36px,4.6vh,70px);
+}
+#response.miss {font:italic clamp(22px,2vw,33px)/1.1 Georgia,serif;color:#ff9a88}
+#response.right {font-size:clamp(13px,1.14vw,17px);color:var(--mute)}
+#rootControls {
+  display:flex;
+  gap:clamp(9px,1.5vw,25px);
+  margin-top:clamp(14px,5.4vh,70px);
+  align-items:center;
+  color:var(--mute);
+  border-top:1px solid var(--line);
+  padding-top:8px;
+  width:max-content;
+  max-width:100%;
+}
+#rootControls button {
+  min-height:44px;
+  font-size:clamp(13px,1.07vw,16px);
+  white-space:nowrap;
+}
+#rootControls :is(#upRoot,#downRoot) {
+  font:24px Georgia,serif;
+  width:44px;
+  color:var(--gold);
+}
+#rootControls :is(#upRoot,#downRoot):disabled {opacity:.25;cursor:default}
+#braid {grid-area:1/2/4/3;position:relative;isolation:isolate;min-height:0}
+#threads {
+  width:100%;
+  height:100%;
+  position:absolute;
+  pointer-events:none;
+  stroke-width:1;
+  stroke-linecap:round;
+}
+#threads g {opacity:.48;transition:opacity .38s}
+#threads g.lit {opacity:.98}
+@media (prefers-reduced-motion:no-preference) {
+  #threads .trace {stroke-dasharray:1;animation:trace .72s ease-in-out both}
+  @keyframes trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+}
+.stop {
+  --size:var(--type);
+  position:absolute;
+  transform:translate(-50%,-50%);
+  height:var(--pitch);
+  min-height:0;
+  display:grid;
+  place-items:center;
+  color:#bbcdd7;
+  opacity:.74;
+  transition:opacity .25s,color .25s;
+  width:max-content;
+}
+.stop:hover,.stop[aria-pressed=true] {opacity:1;color:var(--ink)}
+.stop:before {
+  content:'';
+  width:.15em;
+  height:.15em;
+  position:absolute;
+  left:-.43em;
+  background:var(--gold);
+  transform:rotate(45deg);
+  opacity:0;
+}
+.stop[aria-pressed=true]:before {opacity:1}
+.stop[aria-pressed=true] .spelling {text-shadow:0 0 30px #bcdcff3d}
+.echo {
+  text-decoration-line:underline;
+  text-decoration-style:dotted;
+  text-underline-offset:.12em;
+  text-decoration-thickness:1px;
+}
+.echoLabel {
+  position:absolute;
+  bottom:calc(50% + .44 * var(--type));
+  left:67%;
+  color:#e5d6b6;
+  font:500 clamp(9px,.85vw,12px)/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+#originTitle {font-style:italic;color:var(--gold)}
+#citations p {font-size:15px;line-height:1.5}
+#citations p:last-child,#coverage {font-size:12px;color:var(--mute)}
+#rootSearch {
+  width:85%;
+  background:none;
+  color:var(--ink);
+  font-size:16px;
+  padding:9px 0;
+  border:0;
+  border-bottom:1px solid var(--line);
+}
+#rootResults {max-height:46dvh;overflow:auto;overscroll-behavior:contain}
+.wordLine {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.wordLine button:first-child {flex:1;text-align:left;padding:9px 0;overflow-wrap:anywhere}
+.wordLine button.toWalk {color:var(--gold);padding:0 6px;min-height:44px}
+.wordLine em {font:italic 21px Georgia,serif}
+.wordLine small {display:block;color:#bbd2dc;font-size:12px}
+.wordLine .indexNote {color:var(--mute)}
+#coverage a {padding:0 0 5px}
+@media (max-width:940px) {
+  nav {gap:12px}
+  nav button {white-space:normal;text-wrap:balance;line-height:1.23;font-size:clamp(11.5px,3.22vw,13px)}
+  #rootControls {gap:9px}
+  #rootControls :is(#upRoot,#downRoot) {width:38px}
+}
+@media (max-width:740px) and (min-height:540px), (max-aspect-ratio:4/5) {
+  #roots {
+    grid-template:44px minmax(0,1fr) auto / minmax(0,1fr);
+    padding-top:2px;
+    padding-bottom:calc(5px + env(safe-area-inset-bottom));
+  }
+  #walks {grid-area:1/1;justify-content:center;margin:0;align-self:center;gap:9vw}
+  #walks button {font-size:14px;min-width:40px}
+  #braid {grid-area:2/1;width:min(100%,600px);justify-self:center}
+  #specimen {grid-area:3/1;text-align:center;padding:0}
+  #returnTurn {font-size:13px}
+  #lemma {--size:min(64px,11.6vw,6.3vh,calc(166vw / var(--length)));margin:0;line-height:1.04}
+  #sense {font-size:clamp(14px,4vw,20px);margin-top:5px}
+  #origins {justify-content:center;font-size:12px;gap:5px 13px;margin:10px 0 4px;min-height:22px}
+  .derivation small {font-size:9px}
+  .derivation span {font-size:1.46em}
+  #response {justify-content:center;height:29px}
+  #response.miss {font-size:22px}
+  #rootControls {width:100%;margin:6px auto 0;justify-content:space-evenly;padding:0}
+  #rootControls :is(#upRoot,#downRoot) {width:44px}
+  .echoLabel {bottom:calc(50% + .37 * var(--type))}
+}
+@media (max-height:704px) and (min-height:540px) and (max-width:740px) {
+  #roots {grid-template-rows:36px minmax(0,1fr) auto}
+  #walks button {min-height:32px}
+  #returnTurn {min-height:30px;font-size:12px}
+  #lemma {--size:min(32px,5vh)}
+  #origins {font-size:11px;margin:5px 0 0;gap:3px 8px}
+  #sense {font-size:14px;margin:2px 0 0}
+  #response {height:22px}
+  #response.miss {font-size:18px}
+  #rootControls {margin-top:4px}
+  #rootControls button {min-height:38px;font-size:12px}
+}
+@media (max-height:539px) {
+  nav {margin-right:68px}
+  nav button {font-size:10px}
+  #roots {grid-template-columns:48% 52%;padding-top:3px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+  #walks {gap:15px;margin:0}
+  #walks button {min-height:29px;font-size:13px}
+  #lemma {--size:min(8vh,calc(72vw / var(--length)));margin:0}
+  #sense {font-size:14px}
+  #returnTurn {min-height:29px;font-size:12px}
+  #origins {font-size:11px;margin:7px 0;gap:3px 10px}
+  #response {height:22px}
+  #response.miss {font-size:19px}
+  #rootControls {margin-top:8px;padding:0;gap:9px}
+  #rootControls button {font-size:12px;min-height:36px}
+  #rootControls :is(#upRoot,#downRoot) {width:30px;font-size:20px}
+  .echoLabel {font-size:8px;bottom:calc(50% + .36 * var(--type))}
+}
+#lemma [data-root]:not(.echo) {cursor:pointer}
+button.derivation {
+  display:inline-block;
+  text-align:left;
+  min-height:34px;
+}
+button.derivation:hover span {text-decoration:underline;text-underline-offset:3px}
+@media (max-width:740px) and (min-height:540px), (max-aspect-ratio:4/5) {
+  #origins {gap:0 12px;margin:5px 0 0}
+  button.derivation {min-height:34px}
+}
+@media (max-width:370px) or (max-height:540px) {
+  #origins {gap:0 6px;font-size:11px}
+  button.derivation {min-height:29px}
+}

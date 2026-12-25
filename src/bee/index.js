@@ -1,3 +1,4 @@
+import { rootView } from './roots.js';
 import { slip } from './slip.js';
 import { fan } from './fan.js';
 import { score } from './score.js';
@@ -26,7 +27,7 @@ const state = {
   now: 0,
 };
 let deals, exploring = false, model, book, scene, frame = 0, then, prev = '', sized = false;
-let slipReady = false;
+let slipReady = false, walk;
 let preferredMode;
 function setScope(start) {
   state.start = start;
@@ -437,21 +438,32 @@ function showDeals(value) {
     rebuild();
   }
 }
-// The two drawings keep their own cursor. A trip to the letters should
+// The drawings keep their own cursor. A trip to the letters should
 // neither advance the clock nor undo a redeal on the hoop.
 function showView() {
   if (!book) return;
   const letters = location.hash === '#slip', fanOpen = location.hash === '#deals';
+  const roots = location.hash === '#roots';
   const returning = $('hoop').hidden;
-  $('hoop').hidden = letters;
+  $('roots').hidden = !roots;
+  pressed('branch', roots);
+  $('hoop').hidden = letters || roots;
   $('slip').hidden = !letters;
   $('subject').textContent = letters ? 'Rounds 9–20' : 'Scripps National Spelling Bee';
   pressed('letters', letters);
-  pressed('history', !letters && !fanOpen);
-  const title = letters ? 'letters' : fanOpen ? 'deals' : 'history';
+  pressed('history', !letters && !fanOpen && !roots);
+  const title = roots ? 'branch' : letters ? 'letters' : fanOpen ? 'deals' : 'history';
   document.title = $(title).textContent + ' · The Unbabelable Eight';
   then = null;
-  if (letters) {
+  if (roots) {
+    fingers.clear();
+    walk ??= rootView(book, (event) => {
+      navigate('');
+      restore();
+      focus(event);
+    });
+    walk.show();
+  } else if (letters) {
     fingers.clear();
     if (!slipReady) {
       slip(book);
@@ -468,6 +480,7 @@ function navigate(hash) {
   showView();
 }
 $('history').onclick = () => navigate('');
+$('branch').onclick = () => navigate('#roots');
 $('letters').onclick = () => navigate('#slip');
 $('deals').onclick = () => navigate(exploring ? '' : '#deals');
 window.addEventListener('popstate', showView);
