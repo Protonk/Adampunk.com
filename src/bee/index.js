@@ -3,7 +3,7 @@ import { slip } from './slip.js';
 import { fan } from './fan.js';
 import { score } from './score.js';
 import { draw, opening, shape } from './lantern.js';
-import { turn } from '../swirl/spiral/pose.js';
+import { turn } from '../chess/spiral/pose.js';
 const $ = (id) => document.getElementById(id);
 const create = (tag, txt) => {
   const el = document.createElement(tag);

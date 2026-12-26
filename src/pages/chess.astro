@@ -1,6 +1,6 @@
 ---
 const swirl = 'https://github.com/Protonk/swirl';
-const title = 'Swirl — Adam Hyland';
+const title = 'Chess — Adam Hyland';
 const description = 'Can I bluff you in chess? Take my queen or my knight and follow every way the next three moves can go.';
 ---
 <!doctype html>
@@ -13,17 +13,17 @@ const description = 'Can I bluff you in chess? Take my queen or my knight and fo
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="canonical" href={new URL('/swirl/', Astro.site)} />
+  <link rel="canonical" href={new URL('/chess/', Astro.site)} />
   <meta name="description" content={description} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content={new URL('/swirl/queen.png', Astro.site)} />
+  <meta property="og:image" content={new URL('/chess/queen.png', Astro.site)} />
   <meta property="og:image:alt" content="A plume of blue threads. Each tip is a possible continuation after Black takes the queen." />
 </head>
 <body>
   <header>
     <a href="/" class="author">← Adam Hyland</a>
-    <nav aria-label="Swirl">
+    <nav aria-label="Chess">
       <a href="#position">The position</a>
       <a href={swirl}>Enter Swirl ↗</a>
     </nav>
@@ -31,7 +31,7 @@ const description = 'Can I bluff you in chess? Take my queen or my knight and fo
   <main>
     <section class="front" aria-labelledby="title">
       <div class="offer">
-        <h1 id="title">Swirl</h1>
+        <h1 id="title">Chess</h1>
         <h2>Can I bluff you in chess?</h2>
         <p>You’re Black. I’ve left my queen and a knight within reach. Which can you take without letting me force mate in two?</p>
         <div class="controls" role="group" aria-label="Black’s capture">
@@ -41,7 +41,7 @@ const description = 'Can I bluff you in chess? Take my queen or my knight and fo
       </div>
       <figure>
         <div id="spiral" role="img" tabindex="0" aria-label="A spiral of 53,160 continuations after Black takes the queen" aria-describedby="turn">
-          <img src="/swirl/queen.png" alt="" fetchpriority="high" />
+          <img src="/chess/queen.png" alt="" fetchpriority="high" />
           <canvas id="ink" aria-hidden="true"></canvas>
           <canvas id="paths" aria-hidden="true"></canvas>
         </div>
@@ -65,7 +65,7 @@ const description = 'Can I bluff you in chess? Take my queen or my knight and fo
 
     <section id="position" aria-labelledby="position-heading">
       <figure class="board">
-        <img src="/swirl/position.svg" width="364" height="364" loading="lazy" alt="Black to move. The bishop on g4 can take White’s queen on d1. The knight on c6 can take White’s knight on e5." />
+        <img src="/chess/position.svg" width="364" height="364" loading="lazy" alt="Black to move. The bishop on g4 can take White’s queen on d1. The knight on c6 can take White’s knight on e5." />
         <figcaption>1. e4 e5 &nbsp; 2. Nf3 Nc6 &nbsp; 3. Bc4 d6<br/>4. Nc3 Bg4 &nbsp; 5. Nxe5</figcaption>
       </figure>
       <div class="text">
@@ -78,7 +78,7 @@ const description = 'Can I bluff you in chess? Take my queen or my knight and fo
           <summary>What draws the spiral?</summary>
           <p>The moves supply the forks. I space the first branches at the golden angle and let a fluid carry the ink. Each capture has its own tree. Changing the question lights different paths through the same tree.</p>
           <p>The fluid is an exact unforced solution of the three-dimensional Navier–Stokes equations. Two horizontal waves vary with height. The drawing shows the ink at time 0.68 while you turn the view.</p>
-          <p><a href="/swirl/spiral/">Give the same flow 384 straight threads.</a></p>
+          <p><a href="/chess/spiral/">Give the same flow 384 straight threads.</a></p>
           <p><a href={swirl + '/blob/main/figures/in-plain-sight.md'}>The calculation and the print</a> · <a href={swirl + '/blob/main/figures/bluff.html'}>Source of the four pictures</a></p>
         </details>
       </div>
@@ -93,7 +93,7 @@ const description = 'Can I bluff you in chess? Take my queen or my knight and fo
     </footer>
   </main>
   <script>
-    import '../swirl/index.js';
+    import '../chess/index.js';
   </script>
 </body>
 </html>

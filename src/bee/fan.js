@@ -1,7 +1,7 @@
 // Each root-to-tip path is a permutation. Branches divide in the printed
 // order of the remaining words. The last four seats give 24 tips per ray.
-import { makeInk } from '../swirl/ink.js';
-import { cylinder } from '../swirl/spiral/flow.js';
+import { makeInk } from '../chess/ink.js';
+import { cylinder } from '../chess/spiral/flow.js';
 import { activeRanks, count, deal, matching, rankOf, swapDeal } from './deals.js';
 
 const { PI, sin, cos, max, min, hypot, abs } = Math;

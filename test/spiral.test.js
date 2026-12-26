@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cylinder, strips } from '../src/swirl/spiral/flow.js';
-import { camera, start, turn, zoom } from '../src/swirl/spiral/pose.js';
+import { cylinder, strips } from '../src/chess/spiral/flow.js';
+import { camera, start, turn, zoom } from '../src/chess/spiral/pose.js';
 
 const flow = cylinder();
 const near = (x, y) => assert.ok(Math.abs(x-y) < 1e-10, `${x} vs ${y}`);

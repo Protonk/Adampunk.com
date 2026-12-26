@@ -1,5 +1,5 @@
-import { cylinder } from '../swirl/spiral/flow.js';
-import { turn } from '../swirl/spiral/pose.js';
+import { cylinder } from '../chess/spiral/flow.js';
+import { turn } from '../chess/spiral/pose.js';
 const { cos, sin, PI, min, max } = Math;
 const tau = 2 * PI, flow = cylinder(.68);
 const gold = '#ffc36b', pale = '#ffdf99', rose = '#ff8e7b', ice = '#a0ede9';

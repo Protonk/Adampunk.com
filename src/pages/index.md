@@ -15,6 +15,7 @@ I work on mathematics, computer arithmetic, operating systems, and the peculiar 
 <nav aria-label="Contents">
   <p><strong>Currently</strong><br>
     <a href="#policywitness">PolicyWitness</a>&nbsp;·
+    <a href="#visualizations">Visualizations</a>&nbsp;·
     <a href="#mathematics">Mathematics</a>&nbsp;·
     <a href="#experiments-in-project-management">Project management</a>&nbsp;·
     <a href="#fixture-driven-design">Fixture-driven design</a>
@@ -50,9 +51,9 @@ I also had to get a process to tell me what happened after I’d forbidden it fr
 
 [Download PolicyWitness](https://github.com/Protonk/PolicyWitness/releases) · [Architecture tour](https://github.com/Protonk/PolicyWitness/blob/main/docs/ARCHITECTURE.md) · [Source](https://github.com/Protonk/PolicyWitness)
 
-### Mathematics
+### Visualizations
 
-#### [Swirl](/swirl/)
+#### [Chess](/chess/)
 
 *Can I bluff you in chess?*
 
@@ -63,6 +64,14 @@ I’ll show you every piece on the board. Pick a piece to take and I’ll draw y
 *Did ole Ben Franklin really need that key?*
 
 At home he rigged up an iron rod and two bells. Sometimes a flash of lightning set the bells ringing. Sometimes it shut them up.
+
+#### [The Unbabelable Eight](/bee/)
+
+*What if you’d gotten somebody else’s word?*
+
+In 2019, 565 spellers went to the Scripps National Spelling Bee. Eight of them won. There are 40,320 ways to deal out those last eight words. Pick one.
+
+### Mathematics
 
 #### [Landfall](https://github.com/Protonk/landfall)
 
