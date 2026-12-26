@@ -17,6 +17,7 @@ I work on mathematics, computer arithmetic, operating systems, and the peculiar 
     <a href="#policywitness">PolicyWitness</a>&nbsp;·
     <a href="#visualizations">Visualizations</a>&nbsp;·
     <a href="#mathematics">Mathematics</a>&nbsp;·
+    <a href="#applied-mathematics">Applied mathematics</a>&nbsp;·
     <a href="#experiments-in-project-management">Project management</a>&nbsp;·
     <a href="#fixture-driven-design">Fixture-driven design</a>
   </p>
@@ -116,6 +117,18 @@ We treat P ≠ NP as an open question today, and we will tomorrow. I think you c
 A study of observers, clocks, and improper motion. We build mechanisms that depart, reverse, and return, then investigate what their return certifies, what they can forget, and what they have to carry forward to do it again. There are triangles, harmonic sums, and a two-player game you can print out.
 
 [Read *Back Where?*](https://github.com/Protonk/widdershins/blob/main/papers/back-where/back-where.pdf) · [Experiments and proofs](https://github.com/Protonk/widdershins)
+
+### Applied mathematics
+
+#### [Dovetail](https://github.com/Protonk/Dovetail)
+
+*On Friday I proved that you’d finished on Tuesday. What were you doing on Wednesday?*
+
+Alice is counting up. Bob is counting down. Both are investigating an elliptic curve. Neither knows when they’ve finished.
+
+I’ve made a detective game out of this. You get the evidence one page at a time. You can change your mind as often as you like, but you have to leave your earlier answers legible.
+
+[Play the detective game](https://github.com/Protonk/Dovetail/blob/main/onboarding/README.md#which-return) · [When May I Stop?](https://github.com/Protonk/Dovetail/blob/main/paper/when-may-i-stop.pdf) · [Seven Beats](https://protonk.github.io/Dovetail/)
 
 ### Experiments in project management
 
