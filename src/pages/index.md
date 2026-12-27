@@ -100,6 +100,14 @@ For the three-dimensional, periodic, unforced Navier–Stokes equations, I const
 
 [Read the paper](https://github.com/Protonk/toromi/blob/main/paper/lifetime-observable.pdf) · [Proof library](https://github.com/Protonk/toromi/blob/main/LIBRARY.md)
 
+#### [A pulso](https://protonk.github.io/a-pulso/)
+
+*Where’d you get those initial conditions?*
+
+You stir the water. The instant you stop, I hand Toromi the velocity field you’ve left behind. In *A pulso* I work out how much you can change the number I get back by changing one of your earlier strokes. A pulso is a paper, library, and playground for the full Navier-Stokes fluid flow equations.
+
+[Read the paper](https://github.com/Protonk/a-pulso/blob/main/paper/A-PULSO.pdf) · [Proof library](https://github.com/Protonk/a-pulso/tree/main/APulso) · [Play in the pool](https://protonk.github.io/a-pulso/freeboard/)
+
 #### [Martingale](https://github.com/Protonk/Martingale)
 
 *What happens if a computer program is allowed to read proofs about itself and change its behavior accordingly?*
@@ -109,14 +117,6 @@ In *the master’s tools?* I investigate the relationship between computation, d
 We treat P ≠ NP as an open question today, and we will tomorrow. I think you can make up your mind [in three minutes](https://github.com/Protonk/swirl/blob/main/papers/three-minutes-exactly/three-minutes-exactly.pdf), exactly.
 
 [Read the book](https://github.com/Protonk/Martingale/blob/main/paper/the-masters-tools.pdf) · [Where the argument stands](https://github.com/Protonk/Martingale/blob/main/STATUS.md)
-
-#### [widdershins](https://github.com/Protonk/widdershins)
-
-*What does a clock have to do to earn a tick?*
-
-A study of observers, clocks, and improper motion. We build mechanisms that depart, reverse, and return, then investigate what their return certifies, what they can forget, and what they have to carry forward to do it again. There are triangles, harmonic sums, and a two-player game you can print out.
-
-[Read *Back Where?*](https://github.com/Protonk/widdershins/blob/main/papers/back-where/back-where.pdf) · [Experiments and proofs](https://github.com/Protonk/widdershins)
 
 ### Applied mathematics
 
