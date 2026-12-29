@@ -51,8 +51,6 @@ You ask macOS whether a sandboxed process can open a file. It says no. You have 
 
 [PolicyWitness](https://github.com/Protonk/PolicyWitness) is an instrument I built to investigate questions like this. It applies sandbox policies to disposable processes, obtains predictions about their behavior, has them attempt operations, and puts the evidence together in a single record you can inspect.
 
-I also had to get a process to tell me what happened after I’d forbidden it from communicating.
-
 [Download PolicyWitness](https://github.com/Protonk/PolicyWitness/releases) · [Architecture tour](https://github.com/Protonk/PolicyWitness/blob/main/docs/ARCHITECTURE.md) · [Source](https://github.com/Protonk/PolicyWitness)
 
 ### Visualizations
@@ -157,9 +155,7 @@ I’ve made a detective game out of this. You get the evidence one page at a tim
 
 ### Experiments in project management
 
-I like project management. I also like experimenting with project management, an activity considerably easier to undertake now that I can subject a computer to my managerial innovations.
-
-I write quite a bit of software with, via, because of and despite AI agents. My preferred managerial posture toward them is one of *ruthless nonchalance*.
+I like project management. I write quite a bit of software with, via, because of and despite AI agents. My preferred managerial posture toward them is one of *ruthless nonchalance*.
 
 Suppose I send two agents off to investigate a problem. They return with the same answer. I check. They’re right.
 
@@ -170,8 +166,6 @@ There are a remarkable number of ways for two broken instruments to agree. Which
 #### [Stewart](https://github.com/Protonk/stewart)
 
 *Make it **just** so*
-
-“Can you look into this and get back to me?” is a sophisticated piece of organizational technology.
 
 Stewart is an experimental service for commissioning inquiries from AI agents. You supply a question, a selection of materials, a form for the answer, and limits on the investigation. Stewart preserves the commission, equips an auditor to investigate it, and sees to it that you get the answer the auditor actually gave.
 
@@ -224,8 +218,6 @@ Some of these machines helped me translate Roland Barthes’s [*The World Where 
 
 I have photographs of all four in a directory called [Red-Accents-in-Green](https://github.com/Protonk/bricolage/tree/main/Fixtures/Heaps/Similarity/Red-Accents-in-Green). I also have a collection of [puddle reflections](https://github.com/Protonk/bricolage/tree/main/Fixtures/Heaps/Similarity/Puddle-Inversions), a collection of hand axes, and a collection in which the University of Michigan’s card catalog rubs shoulders with the international shipping industry.
 
-I’ve been experimenting with fixture-driven design for an image similarity system called *hazy*. At present hazy is a small collection of experiments. The apparatus for supplying it with things to look at is getting quite elaborate, but I’m committed to allowing folks to build it and build with it, brick by irregular brick.
-
 bricolage lets me assemble a little world of images, hand it to a program, throw it away, and ask for another one. The program gets the images and knows nothing about my reasons for collecting them. If something interesting happens I can decide afterward to keep a record of that world, where its inhabitants came from, and who else might have been there.
 
 I’m interested in what happens to the design of a system when its fixtures are easy come, easy go.
@@ -240,7 +232,7 @@ I have no idea yet how useful this will be.
 
 ### Computer arithmetic
 
-I’m interested in how arithmetic becomes infrastructure. People negotiate it, standardize it, embed it in libraries and interfaces, and eventually treat it as “just how computers work.” I like teaching the point where the math ends and the coordination begins.
+Arithmetic is infrastructure. People negotiate it, standardize it, embed it in libraries and interfaces, and eventually treat it as “just how computers work.” I like teaching the point where the math ends and the coordination begins.
 
 * I was secretary of the **IEEE 754** study group and co-secretary of the working group from 2024–2026, governing binary and decimal floating point excluding the machine-learning formats covered under P3109.
 * In 2009 I wrote the English Wikipedia article about the **fast inverse square root**. It accidentally became famous. I now maintain [0x5f37642f.com](https://0x5f37642f.com), a guided tour through the trick, its folklore, and what it reveals about floating-point arithmetic. I also maintain [frsrr](https://github.com/Protonk/frsrr), an R package that parallelizes and rigorously instruments those four lines of C.
@@ -251,7 +243,7 @@ With [Ruoxi Shang](https://ruoxishang.com), I looked at what it means to treat L
 
 ### AI image generation
 
-I like finding the promise, premise and limits of machine image generation by taking the systems literally—probing them with aberrant and adversarial prompts until their assumptions become visible. “Glitches” are often just the model telling you what it thinks you asked for.
+What can be found about the promise and premise of image generation by taking the systems literally—probing them with aberrant and adversarial prompts until their assumptions become visible? “Glitches” are often just the model telling you what it thinks you asked for.
 
 * [Generative AI Glitch Art: Looking for meaning in all the wrong places](https://youtu.be/r-V-qqLJLF8) — talk for VCU’s Workshop on the Workshop, March 14, 2023.
 * [Grappling with widespread machine image generation](/presentations/GATech-CS3001-generation.pdf) — slides for Georgia Tech CS3001, July 19, 2023.
