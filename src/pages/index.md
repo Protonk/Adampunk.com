@@ -285,6 +285,8 @@ I like problems that have survived several competent attempts to solve them.
 
 I’m particularly fond of the ones where everybody got the same answer.
 
+I thrive in environments where creativity, intelligence, and leadership are recognized as collective achievements.
+
 If you’re putting AI agents to work on a substantial engineering or research problem, [I can help](mailto:adam@adampunk.com).
 
 ---
