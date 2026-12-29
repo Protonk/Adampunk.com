@@ -193,6 +193,16 @@ I run a little school for machines. Borrow a piece of a classmate’s brain and 
 
 Some of these machines helped me translate Roland Barthes’s [*The World Where We Wrestle*](https://github.com/Protonk/roboludens/blob/main/output/pdf/public/PUBLIC%20-%20The%20World%20Where%20We%20Wrestle.pdf).
 
+#### [Landfall, again](https://github.com/Protonk/landfall)
+
+*How much mathematics can I do by teaching mathematics I already know?*
+
+I made a wager. If I taught machines mathematics that I understood, and attended very carefully to how they learned it, I could turn around and build impossible things out of it.
+
+I submit that I have.
+
+[Read the book](https://github.com/Protonk/landfall/blob/main/papers/book/LANDFALL.pdf) · [What the students made of it](https://github.com/Protonk/landfall/tree/main/papers/coordination/five-paper-trials) · [What I changed](https://github.com/Protonk/landfall/tree/main/papers/coordination/five-paper-trials/repairs)
+
 ### Fixture-driven design
 
 #### [bricolage](https://github.com/Protonk/bricolage)
