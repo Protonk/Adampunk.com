@@ -242,7 +242,7 @@ I have no idea yet how useful this will be.
 
 ### Computer arithmetic
 
-Arithmetic is infrastructure. People negotiate it, standardize it, embed it in libraries and interfaces, and eventually treat it as “just how computers work.” I like teaching the point where the math ends and the coordination begins.
+Arithmetic is infrastructure. People negotiate it, standardize it, embed it in libraries and interfaces, and eventually treat it as “just how computers work.” I like teaching the point where the math ends and the coordination begins; let me know if you find it.
 
 * I was secretary of the **IEEE 754** study group and co-secretary of the working group from 2024–2026, governing binary and decimal floating point excluding the machine-learning formats covered under P3109.
 * In 2009 I wrote the English Wikipedia article about the **fast inverse square root**. It accidentally became famous. I now maintain [0x5f37642f.com](https://0x5f37642f.com), a guided tour through the trick, its folklore, and what it reveals about floating-point arithmetic. I also maintain [frsrr](https://github.com/Protonk/frsrr), an R package that parallelizes and rigorously instruments those four lines of C.
